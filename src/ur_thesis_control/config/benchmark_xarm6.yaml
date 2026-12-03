@@ -1,0 +1,41 @@
+# Benchmark settings (loaded together with pick_place_xarm6.yaml).
+# Whole numbers (trials, seed) must be written WITHOUT a decimal point; all others WITH one.
+# Positions are metres in the robot base frame, which coincides with Isaac Sim's world origin.
+/**:
+  ros__parameters:
+    trials: 10
+    seed: 0                        # same seed = same block poses in every condition
+    condition: nominal             # label written into the results file name and rows
+
+    perception_noise_std: 0.0      # metres, Gaussian error added to the block's x and y
+    perception_yaw_noise_deg: 0.0  # degrees, Gaussian error added to the block's yaw
+    perception_noise_mode: bias_jitter  # "bias_jitter" (persistent bias + jitter) or "iid"
+    perception_jitter_std: 0.003   # metres, per-frame jitter in bias_jitter mode
+    command_delay_s: 0.0           # action-start delay (seconds) before each motion/gripper command
+    adaptive_recovery: false       # preset enabling all 4 recovery mechanisms below
+    enable_filtering: false        # multi-sample pre-grasp averaging
+    enable_grasp_check: false      # valid-window drive_joint grasp verification
+    enable_retries: false          # re-observe + spatial search retries
+    enable_slip_check: false       # post-lift slip detection
+    retry_strategy: contact_informed  # "reobserve", "fixed", "expanding", or "contact_informed"
+    max_grasp_retries: 6           # max retries when enable_retries is true
+    finger_half_span: 0.04         # metres, closing-axis shift after 0.000 finger-on-top contact
+    enable_encoder_force: false    # use arm joint encoder Z-residual + effort for contact detection
+    contact_z_threshold: 0.006     # metres above commanded grasp_z indicating top-of-block contact
+    cube_mass_kg: 0.1              # physics condition metadata (apply matching mass/friction in Isaac Sim)
+    cube_friction: 0.5
+
+    spawn_x_range: [0.30, 0.42]    # where the block is placed at the start of each trial
+    spawn_y_range: [-0.12, 0.12]
+    spawn_yaw_range_deg: [-45.0, 45.0]
+    spawn_height: 0.025
+    settle_time: 1.5
+    object_entity: /target_cube    # the block's prim path in Isaac Sim
+
+    success_tolerance: 0.03        # success = block resting within 3 cm of (place_x, place_y)
+
+    # Ready pose (radians) = READY_POSE_DEG in the Isaac scene: 0, -35, -40, 0, 75, 0 degrees
+    ready_joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+    ready_joint_positions: [0.0, -0.610865, -0.698132, 0.0, 1.308997, 0.0]
+
+    output_dir: ~/thesis_ws/results

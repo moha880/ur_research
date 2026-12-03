@@ -1,0 +1,33 @@
+# Pick-and-place settings for the xArm 6 + xArm Gripper in Isaac Sim (xarm6_isaac_scene.py).
+# Always write numbers with a decimal point (0.0, not 0). Positions in metres, robot base frame.
+/**:
+  ros__parameters:
+    base_frame: link_base
+    object_frame: target_cube        # published by xarm6_isaac_scene.py
+    arm_group: xarm6
+    ee_link: link_tcp                # point between the fingertips (172 mm from the flange)
+    tcp_offset: 0.0
+
+    object_size: 0.04
+    approach_height: 0.15
+    grasp_z_offset: 0.0              # raise (e.g. 0.01) if the fingers hit the floor
+    place_x: 0.25
+    place_y: 0.25
+    place_clearance: 0.015
+
+    # MoveIt collision box for the floor/table (top just below the robot's base)
+    table_top_z: -0.01
+    table_x_min: -0.6
+    table_x_max: 0.9
+    table_half_width: 0.9
+
+    velocity_scaling: 0.3
+    cartesian_speed_scaling: 0.25
+
+    gripper_type: joint_trajectory
+    gripper_action: /xarm_gripper_traj_controller/follow_joint_trajectory
+    gripper_joint: drive_joint
+    gripper_open: 0.0                # drive_joint: 0.0 = fully open
+    gripper_closed: 0.85             # 0.85 = fully closed
+    gripper_move_time: 1.5
+    grasp_miss_tolerance: 0.05

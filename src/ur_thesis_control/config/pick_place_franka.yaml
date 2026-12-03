@@ -1,0 +1,32 @@
+# Pick-and-place settings for the Franka in NVIDIA's MoveIt example scene (spawn_cube_tf.py).
+# Always write numbers with a decimal point (0.0, not 0). Positions in metres, robot base frame.
+/**:
+  ros__parameters:
+    base_frame: panda_link0
+    object_frame: target_cube
+    arm_group: panda_arm
+    ee_link: panda_hand
+    tcp_offset: 0.1034
+
+    object_size: 0.04
+    approach_height: 0.15
+    grasp_z_offset: 0.0
+    place_x: 0.35
+    place_y: 0.35
+    place_clearance: 0.01
+
+    table_top_z: 0.012
+    table_x_min: 0.15
+    table_x_max: 1.40
+    table_half_width: 1.0
+
+    velocity_scaling: 0.3
+    cartesian_speed_scaling: 0.25
+
+    gripper_type: gripper_command
+    gripper_action: /panda_hand_controller/gripper_cmd
+    gripper_joint: panda_finger_joint1
+    gripper_open: 0.04
+    gripper_closed: 0.0
+    gripper_effort: 40.0
+    grasp_miss_tolerance: 0.005

@@ -1,0 +1,24 @@
+# Trajectory definition for the send_trajectory node.
+# Always write numbers with a decimal point (0.0, not 0): ROS 2 rejects
+# lists that mix integers and floats.
+/**:
+  ros__parameters:
+    joint_names:
+      - shoulder_pan_joint
+      - shoulder_lift_joint
+      - elbow_joint
+      - wrist_1_joint
+      - wrist_2_joint
+      - wrist_3_joint
+
+    # One row per waypoint: 6 joint positions in radians, in joint_names order.
+    positions: [
+       0.0, -1.57, 1.57, -1.57, -1.57, 0.0,
+       0.8, -1.20, 1.20, -1.57, -1.57, 0.0,
+      -0.8, -1.80, 1.80, -1.57, -1.57, 0.5,
+       0.0, -1.57, 1.57, -1.57, -1.57, 0.0,
+    ]
+
+    # Seconds from trajectory start at which each waypoint is reached.
+    # One entry per waypoint; must strictly increase. Bigger gaps = slower motion.
+    times: [4.0, 8.0, 12.0, 16.0]
