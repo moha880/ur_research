@@ -1,0 +1,4 @@
+trial,condition,seed,perception_noise_std_m,perception_yaw_noise_deg,command_delay_s,cube_mass_kg,cube_friction,cube_x,cube_y,cube_z,cube_yaw_deg,perceived_x,perceived_y,perceived_yaw_deg,perception_error_m,success,failure_stage,final_x,final_y,final_z,resting,place_error_m,duration_s
+0,slippery_heavy,0,0.0,0.0,0.0,0.5,0.15,0.4013,0.0619,0.02,-7.1,0.4013,0.0619,-7.1,0.0,True,,0.2473,0.247,0.02,True,0.0041,17.48
+1,slippery_heavy,0,0.0,0.0,0.0,0.5,0.15,0.3364,-0.0056,0.02,7.5,0.3364,-0.0056,7.5,0.0,True,,0.2487,0.2476,0.02,True,0.0027,17.65
+2,slippery_heavy,0,0.0,0.0,0.0,0.5,0.15,0.3338,0.0614,0.02,10.7,0.3338,0.0614,10.7,0.0,True,,0.2514,0.2484,0.02,True,0.0021,17.43

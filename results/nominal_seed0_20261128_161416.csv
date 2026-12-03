@@ -1,0 +1,4 @@
+trial,condition,seed,perception_noise_std_m,perception_yaw_noise_deg,cube_x,cube_y,cube_z,cube_yaw_deg,perceived_x,perceived_y,perceived_yaw_deg,perception_error_m,success,failure_stage,final_x,final_y,place_error_m,duration_s
+0,nominal,0,0.0,0.0,0.4013,0.0619,0.02,-7.1,0.4013,0.0619,-7.1,0.0,False,lower,0.2532,0.2456,0.0055,14.13
+1,nominal,0,0.0,0.0,0.3364,-0.0056,0.02,7.5,0.3364,-0.0056,7.5,0.0,False,lower,0.2518,0.2459,0.0045,14.17
+2,nominal,0,0.0,0.0,0.3338,0.0614,0.02,10.7,0.3338,0.0614,10.7,0.0,False,lower,0.2536,0.2461,0.0053,13.92

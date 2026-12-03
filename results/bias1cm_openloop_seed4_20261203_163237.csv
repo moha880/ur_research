@@ -1,0 +1,7 @@
+trial,condition,seed,perception_noise_std_m,perception_yaw_noise_deg,command_delay_s,cube_mass_kg,cube_friction,cube_x,cube_y,cube_z,cube_yaw_deg,perceived_x,perceived_y,perceived_yaw_deg,perception_error_m,success,failure_stage,final_x,final_y,final_z,resting,place_error_m,duration_s,retry_strategy,grasp_attempts,max_nudge_m
+0,bias1cm_openloop,4,0.01,0.0,0.0,0.1,0.5,0.3283,-0.0952,0.02,-9.4,0.3304,-0.0922,-9.4,0.0037,True,,0.2525,0.2471,0.02,True,0.0038,20.9,none,1,0.0
+1,bias1cm_openloop,4,0.01,0.0,0.0,0.1,0.5,0.3961,0.0636,0.02,-25.0,0.409,0.0558,-25.0,0.0151,True,,0.2371,0.252,0.02,True,0.0131,17.67,none,1,0.0
+2,bias1cm_openloop,4,0.01,0.0,0.0,0.1,0.5,0.3207,-0.0945,0.02,-25.7,0.3376,-0.1028,-25.7,0.0188,True,,0.2356,0.2537,0.02,True,0.0149,18.32,none,1,0.0
+3,bias1cm_openloop,4,0.01,0.0,0.0,0.1,0.5,0.3232,-0.0456,0.02,11.4,0.3064,-0.0479,11.4,0.017,True,,0.2681,0.2521,0.02,True,0.0182,18.37,none,1,0.0
+4,bias1cm_openloop,4,0.01,0.0,0.0,0.1,0.5,0.4056,-0.0992,0.02,9.5,0.4,-0.1096,9.5,0.0119,True,,0.2596,0.2512,0.02,True,0.0096,18.12,none,1,0.0
+5,bias1cm_openloop,4,0.01,0.0,0.0,0.1,0.5,0.3107,0.1043,0.02,32.9,0.3209,0.0962,32.9,0.013,True,,0.2478,0.2469,0.02,True,0.0038,17.43,none,1,0.0

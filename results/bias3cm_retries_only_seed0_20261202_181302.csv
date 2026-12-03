@@ -1,0 +1,7 @@
+trial,condition,seed,perception_noise_std_m,perception_yaw_noise_deg,command_delay_s,cube_mass_kg,cube_friction,cube_x,cube_y,cube_z,cube_yaw_deg,perceived_x,perceived_y,perceived_yaw_deg,perception_error_m,success,failure_stage,final_x,final_y,final_z,resting,place_error_m,duration_s
+0,bias3cm_retries_only,0,0.03,0.0,0.0,0.1,0.5,,,,,,,,,False,reset_arm,,,,,,
+1,bias3cm_retries_only,0,0.03,0.0,0.0,0.1,0.5,,,,,,,,,False,reset_arm,,,,,,
+2,bias3cm_retries_only,0,0.03,0.0,0.0,0.1,0.5,,,,,,,,,False,reset_arm,,,,,,
+3,bias3cm_retries_only,0,0.03,0.0,0.0,0.1,0.5,,,,,,,,,False,reset_arm,,,,,,
+4,bias3cm_retries_only,0,0.03,0.0,0.0,0.1,0.5,,,,,,,,,False,reset_arm,,,,,,
+5,bias3cm_retries_only,0,0.03,0.0,0.0,0.1,0.5,,,,,,,,,False,reset_arm,,,,,,

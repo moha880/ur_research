@@ -1,0 +1,2 @@
+trial,condition,seed,perception_noise_std_m,perception_yaw_noise_deg,command_delay_s,cube_mass_kg,cube_friction,cube_x,cube_y,cube_z,cube_yaw_deg,perceived_x,perceived_y,perceived_yaw_deg,perception_error_m,success,failure_stage,final_x,final_y,final_z,resting,place_error_m,duration_s
+0,bias4cm_adaptive,2,0.04,0.0,0.0,0.1,0.5,0.4147,0.1075,0.02,-39.9,0.4802,0.1461,-39.9,0.076,False,grasp,0.4033,0.1068,0.02,True,0.2098,55.83

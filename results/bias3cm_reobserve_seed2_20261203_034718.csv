@@ -1,0 +1,11 @@
+trial,condition,seed,perception_noise_std_m,perception_yaw_noise_deg,command_delay_s,cube_mass_kg,cube_friction,cube_x,cube_y,cube_z,cube_yaw_deg,perceived_x,perceived_y,perceived_yaw_deg,perception_error_m,success,failure_stage,final_x,final_y,final_z,resting,place_error_m,duration_s,retry_strategy,grasp_attempts,max_nudge_m
+0,bias3cm_reobserve,2,0.03,0.0,0.0,0.1,0.5,0.4147,0.1075,0.02,-39.9,0.4638,0.1364,-39.9,0.057,False,grasp,0.4182,0.1006,0.02,True,0.2249,77.82,reobserve,7,0.0077
+1,bias3cm_reobserve,2,0.03,0.0,0.0,0.1,0.5,0.337,0.0254,0.02,9.6,0.2925,0.0101,9.6,0.0471,False,grasp,0.337,0.0254,0.02,True,0.2408,81.25,reobserve,7,0.0
+2,bias3cm_reobserve,2,0.03,0.0,0.0,0.1,0.5,0.3517,-0.0256,0.02,20.1,0.4249,-0.0279,20.1,0.0733,False,grasp,0.3517,-0.0256,0.02,True,0.2937,75.98,reobserve,7,0.0
+3,bias3cm_reobserve,2,0.03,0.0,0.0,0.1,0.5,0.3322,-0.1114,0.02,-42.5,0.3233,-0.137,-42.5,0.0271,True,,0.2423,0.2526,0.02,True,0.0081,18.73,reobserve,1,0.0
+4,bias3cm_reobserve,2,0.03,0.0,0.0,0.1,0.5,0.3456,0.094,0.02,2.3,0.3252,0.0859,2.3,0.022,True,,0.2707,0.2506,0.02,True,0.0207,17.7,reobserve,1,0.0
+5,bias3cm_reobserve,2,0.03,0.0,0.0,0.1,0.5,0.3164,0.0024,0.02,44.9,0.3204,-0.0062,44.9,0.0096,True,,0.2424,0.2532,0.02,True,0.0082,18.82,reobserve,1,0.0
+6,bias3cm_reobserve,2,0.03,0.0,0.0,0.1,0.5,0.4073,0.0712,0.02,21.1,0.4496,0.043,21.1,0.0509,False,grasp,0.3421,0.0408,0.02,True,0.2286,77.0,reobserve,7,0.0719
+7,bias3cm_reobserve,2,0.03,0.0,0.0,0.1,0.5,0.4177,0.1109,0.02,-30.5,0.3906,0.112,-30.5,0.0272,False,off_target,0.2821,0.2497,0.02,True,0.0321,30.45,reobserve,2,0.0244
+8,bias3cm_reobserve,2,0.03,0.0,0.0,0.1,0.5,0.3554,0.0073,0.02,-0.9,0.3869,-0.0088,-0.9,0.0354,True,,0.2261,0.2637,0.02,True,0.0275,30.43,reobserve,2,0.0241
+9,bias3cm_reobserve,2,0.03,0.0,0.0,0.1,0.5,0.406,0.0959,0.02,-3.5,0.3815,0.0345,-3.5,0.0661,False,grasp,0.422,0.0962,0.02,True,0.2307,77.33,reobserve,7,0.016
