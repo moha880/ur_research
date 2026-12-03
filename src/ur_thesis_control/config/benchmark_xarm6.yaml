@@ -17,8 +17,8 @@
     enable_grasp_check: false      # valid-window drive_joint grasp verification
     enable_retries: false          # re-observe + spatial search retries
     enable_slip_check: false       # post-lift slip detection
-    retry_strategy: contact_informed  # "reobserve", "fixed", "expanding", or "contact_informed"
-    max_grasp_retries: 6           # max retries when enable_retries is true
+    retry_strategy: contact_informed  # "reobserve", "fixed", "expanding", "contact_informed" or "contact_rotate"
+    max_grasp_retries: 6           # max retries when enable_retries is true; keep the same for every strategy (6 = 7 grasp attempts)
     finger_half_span: 0.04         # metres, closing-axis shift after 0.000 finger-on-top contact
     enable_encoder_force: false    # use arm joint encoder Z-residual + effort for contact detection
     contact_z_threshold: 0.006     # metres above commanded grasp_z indicating top-of-block contact

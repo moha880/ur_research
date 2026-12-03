@@ -13,6 +13,7 @@ import csv
 import math
 import os
 import random
+import subprocess
 import threading
 import time
 from datetime import datetime
@@ -31,7 +32,24 @@ CSV_FIELDS = [
     "perceived_x", "perceived_y", "perceived_yaw_deg", "perception_error_m",
     "success", "failure_stage", "final_x", "final_y", "final_z", "resting", "place_error_m", "duration_s",
     "retry_strategy", "grasp_attempts", "max_nudge_m",
+    # Settings and diagnostics, so every results file says exactly how it was produced
+    "noise_mode", "jitter_std_m", "enable_filtering", "enable_grasp_check", "enable_retries", "enable_slip_check",
+    "perception_samples", "max_attempts", "finger_half_span_m", "contact_events", "rotate_probes", "code_version",
 ]
+
+
+def code_version() -> str:
+    """Short git commit of this package's source, with +dirty if it has uncommitted changes."""
+    # With colcon --symlink-install this file links back into src/ur_thesis_control; check the whole package.
+    pkg = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+    try:
+        commit = subprocess.run(["git", "-C", pkg, "rev-parse", "--short", "HEAD"],
+                                capture_output=True, text=True, timeout=5).stdout.strip()
+        dirty = subprocess.run(["git", "-C", pkg, "status", "--porcelain", "--", "."],
+                               capture_output=True, text=True, timeout=5).stdout.strip()
+        return (commit + ("+dirty" if dirty else "")) if commit else "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
 
 
 class Benchmark(PickPlace):
@@ -58,6 +76,7 @@ class Benchmark(PickPlace):
         self.ready_joint_positions = list(p("ready_joint_positions", [0.0] * 6).value)  # radians
         self.output_dir = os.path.expanduser(p("output_dir", "~/thesis_ws/results").value)
         self.entity_client = self.create_client(SetEntityState, "/set_entity_state")
+        self.code_version = code_version()
 
     def sim_seconds(self) -> float:
         return self.get_clock().now().nanoseconds * 1e-9
@@ -90,7 +109,13 @@ class Benchmark(PickPlace):
         row.update(trial=index, condition=self.condition, seed=self.seed,
                    perception_noise_std_m=self.noise_std, perception_yaw_noise_deg=self.yaw_noise_deg,
                    command_delay_s=self.command_delay_s, cube_mass_kg=self.cube_mass_kg,
-                   cube_friction=self.cube_friction, success=False)
+                   cube_friction=self.cube_friction, success=False,
+                   noise_mode=self.noise_mode, jitter_std_m=self.jitter_std,
+                   enable_filtering=self.enable_filtering, enable_grasp_check=self.enable_grasp_check,
+                   enable_retries=self.enable_retries, enable_slip_check=self.enable_slip_check,
+                   perception_samples=self.perception_samples if self.enable_filtering else 1,
+                   max_attempts=(self.max_grasp_retries + 1) if self.enable_retries else 1,
+                   finger_half_span_m=self.finger_half_span, code_version=self.code_version)
 
         # 1. Reset the robot
         self.gripper(self.gripper_open, "Opening gripper")
@@ -162,6 +187,8 @@ class Benchmark(PickPlace):
         row["retry_strategy"] = self.retry_strategy if self.enable_retries else "none"
         row["grasp_attempts"] = getattr(self, "last_grasp_attempts", 1)
         row["max_nudge_m"] = round(max_nudge_m, 4)
+        row["contact_events"] = getattr(self, "last_contact_events", 0)
+        row["rotate_probes"] = getattr(self, "last_rotate_probes", 0)
 
         # 5. Score against where the block really is now
         self.sleep_sim(1.0)
@@ -192,6 +219,14 @@ class Benchmark(PickPlace):
             return False
 
         os.makedirs(self.output_dir, exist_ok=True)
+        log.info(
+            f"Condition {self.condition}, seed {self.seed}: noise {self.noise_std * 100:.1f} cm ({self.noise_mode}), "
+            f"filtering={self.enable_filtering}, grasp_check={self.enable_grasp_check}, retries={self.enable_retries} "
+            f"({self.retry_strategy}, max {self.max_grasp_retries + 1} attempts), slip_check={self.enable_slip_check}, "
+            f"code {self.code_version}"
+        )
+        if self.code_version.endswith("+dirty") or self.code_version == "unknown":
+            log.warn("The controller code has uncommitted changes (or no git info): commit before final runs.")
         path = os.path.join(self.output_dir, f"{self.condition}_seed{self.seed}_{datetime.now():%Y%m%d_%H%M%S}.csv")
         rng = random.Random(self.seed)
         successes = 0

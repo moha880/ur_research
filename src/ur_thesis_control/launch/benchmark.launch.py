@@ -40,6 +40,7 @@ OVERRIDES = {  # launch argument -> type
     "contact_z_threshold": float,
     "cube_mass_kg": float,
     "cube_friction": float,
+    "spawn_height": float,
 }
 
 

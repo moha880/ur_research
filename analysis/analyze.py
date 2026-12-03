@@ -12,7 +12,8 @@ Rules:
   * A run is excluded if it is empty, if every trial failed while resetting the simulator
     (failure_stage reset_*), if it belongs to the teleop/copilot study, or if a later run replaced it.
   * Condition names are parsed, so new runs named like bias4cm_contact or iid3cm_adaptive
-    appear in the figures without code changes.
+    appear in the figures without code changes. A suffix after "__" marks a robustness variant
+    (for example bias3cm_contact__grip_soft); variants appear only in fig9 and the tables.
 
 Needs: python3 with pandas, numpy and matplotlib (sudo apt install python3-pandas python3-matplotlib).
 """
@@ -39,31 +40,35 @@ FILE_RE = re.compile(r"^(?P<cond>.+)_seed(?P<seed>\d+)_(?P<date>\d{8})_(?P<time>
 
 STRATEGY_NAMES = {
     "openloop": "No retry", "reobserve": "Re-observe", "expanding": "Expanding ring",
-    "contact": "Contact-informed", "filter_only": "Averaging only", "retries_only": "Retries only",
-    "adaptive": "Averaging + retries",
+    "contact": "Contact-informed", "contact_rotate": "Contact + rotate", "filter_only": "Averaging only",
+    "retries_only": "Retries only", "adaptive": "Averaging + retries",
 }
-# Under bias these three come from the earlier (2 Dec) controller with a different retry limit,
-# so they appear in the ablation figure and the tables but not in the strategy comparison.
+# Under bias these three are the ablation (fig. 4), not search strategies, so they stay out of the
+# strategy comparison (figs. 2, 5, 8 and the bias paired tests).
 EARLIER_BIAS_METHODS = {"Averaging only", "Retries only", "Averaging + retries"}
 STRATEGY_ORDER = ["No retry", "Single look", "Averaging only", "Re-observe", "Retries only",
-                  "Expanding ring", "Contact-informed", "Averaging + retries"]
+                  "Expanding ring", "Contact-informed", "Contact + rotate", "Averaging + retries"]
 
 
 def parse_condition(cond):
-    """Return (noise_type, sigma_cm, delay_ms, method) for a condition name."""
+    """Return (noise_type, sigma_cm, delay_ms, method, variant) for a condition name."""
+    cond, _, variant = cond.partition("__")
     delay = 500 if "delay_500ms" in cond else 0
     if cond in ("nominal", "delay_500ms"):
-        return "none", 0.0, delay, "Single look"
+        return "none", 0.0, delay, "Single look", variant
     m = re.match(r"^noise_(\d+(?:\.\d+)?)cm", cond)
     if m:
-        return "iid", float(m.group(1)), delay, "Single look"
+        return "iid", float(m.group(1)), delay, "Single look", variant
     m = re.match(r"^adaptive_noise_(\d+(?:\.\d+)?)cm", cond)
     if m:
-        return "iid", float(m.group(1)), delay, "Averaging + retries"
+        return "iid", float(m.group(1)), delay, "Averaging + retries", variant
     m = re.match(r"^(iid|bias)(\d+(?:\.\d+)?)cm_(.+)$", cond)
     if m:
-        return m.group(1), float(m.group(2)), delay, STRATEGY_NAMES.get(m.group(3), m.group(3))
-    return "other", float("nan"), delay, cond
+        method = STRATEGY_NAMES.get(m.group(3), m.group(3))
+        if m.group(1) == "iid" and method == "No retry":
+            method = "Single look"   # one look, no retry: the same controller as noise_<N>cm
+        return m.group(1), float(m.group(2)), delay, method, variant
+    return "other", float("nan"), delay, cond, variant
 
 
 # ---------------------------------------------------------------- loading and selection
@@ -118,6 +123,7 @@ def trials_table(inv):
         df = r.df.copy()
         df["file"] = r.file
         df["condition"] = r.condition          # trust the file name; some files log a different label
+        df["run_started"] = r.started
         frames.append(df)
     t = pd.concat(frames, ignore_index=True)
     parsed = t["condition"].map(parse_condition)
@@ -125,6 +131,7 @@ def trials_table(inv):
     t["sigma_cm"] = parsed.map(lambda x: x[1])
     t["delay_ms"] = parsed.map(lambda x: x[2])
     t["method"] = parsed.map(lambda x: x[3])
+    t["variant"] = parsed.map(lambda x: x[4])
     t["success"] = t["success"].astype(str).str.lower().eq("true")
     t["perception_error_mm"] = t["perception_error_m"] * 1000
     t["place_error_mm"] = t["place_error_m"] * 1000
@@ -170,6 +177,19 @@ def holm(pvals):
     return adj
 
 
+def newest_per_setting(t):
+    """Where two condition names mean the same setting (noise_3cm and iid3cm_openloop, say),
+    keep only the one whose runs are newest, so figures and paired tests never mix the two."""
+    key = ["noise_type", "sigma_cm", "delay_ms", "method", "variant"]
+    newest = t.groupby(key + ["condition"], dropna=False).run_started.max().reset_index()
+    keep = newest.sort_values("run_started").groupby(key, dropna=False).tail(1).condition
+    dropped = sorted(set(t.condition) - set(keep))
+    if dropped and not getattr(newest_per_setting, "reported", False):
+        print("Older duplicates left out of figures and paired tests: " + ", ".join(dropped))
+        newest_per_setting.reported = True
+    return t[t.condition.isin(keep)]
+
+
 def success_table(t):
     rows = []
     for cond, g in t.groupby("condition"):
@@ -178,7 +198,7 @@ def success_table(t):
         att = g["grasp_attempts"].dropna()
         rows.append(dict(
             condition=cond, noise_type=g.noise_type.iat[0], sigma_cm=g.sigma_cm.iat[0], delay_ms=g.delay_ms.iat[0],
-            method=g.method.iat[0], seeds=g.seed.nunique(), trials=len(g), successes=len(ok),
+            method=g.method.iat[0], variant=g.variant.iat[0], seeds=g.seed.nunique(), trials=len(g), successes=len(ok),
             success_rate=len(ok) / len(g), ci95_low=lo, ci95_high=hi,
             median_place_error_mm=ok.place_error_mm.median(),
             mean_duration_success_s=ok.duration_s.mean(), mean_duration_failure_s=g[~g.success].duration_s.mean(),
@@ -186,13 +206,14 @@ def success_table(t):
             mean_grasp_attempts=att.mean() if len(att) else np.nan,
             fail_grasp=(g.failure_stage == "grasp").sum(), fail_off_target=(g.failure_stage == "off_target").sum(),
             fail_other=(~g.success & ~g.failure_stage.isin(["grasp", "off_target"])).sum()))
-    return pd.DataFrame(rows).sort_values(["noise_type", "sigma_cm", "method"])
+    return pd.DataFrame(rows).sort_values(["variant", "noise_type", "sigma_cm", "method"])
 
 
 def paired_tests(t):
     """All pairs of methods at each (noise type, sigma), paired on (seed, trial). Holm within each noise type."""
     rows = []
-    base = t[(t.delay_ms == 0) & t.noise_type.isin(["iid", "bias"])]
+    base = newest_per_setting(t)
+    base = base[(base.delay_ms == 0) & base.noise_type.isin(["iid", "bias"]) & (base.variant == "")]
     base = base[~((base.noise_type == "bias") & base.method.isin(EARLIER_BIAS_METHODS))]
     for (nt, sig), g in base.groupby(["noise_type", "sigma_cm"]):
         by = {m: s.set_index(["seed", "trial"]).success for m, s in g.groupby("method")}
@@ -224,10 +245,10 @@ def attempt_budget(t):
     """Success if the robot had been allowed at most k grasp attempts (from the logged attempt count)."""
     g0 = t[t.grasp_attempts.notna()]
     rows = []
-    for (cond, method, nt, sig), g in g0.groupby(["condition", "method", "noise_type", "sigma_cm"]):
+    for (cond, method, nt, sig, var), g in g0.groupby(["condition", "method", "noise_type", "sigma_cm", "variant"]):
         kmax = int(g.grasp_attempts.max())
         for k in range(1, max(kmax, 1) + 1):
-            rows.append(dict(condition=cond, method=method, noise_type=nt, sigma_cm=sig, max_attempts=k,
+            rows.append(dict(condition=cond, method=method, noise_type=nt, sigma_cm=sig, variant=var, max_attempts=k,
                              success_rate=(g.success & (g.grasp_attempts <= k)).mean(), trials=len(g)))
     return pd.DataFrame(rows)
 
@@ -235,16 +256,22 @@ def attempt_budget(t):
 # ---------------------------------------------------------------- figures
 
 def figures(t, outdir):
+    import traceback
+
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     plt.rcParams.update({"figure.dpi": 150, "savefig.dpi": 300, "font.size": 10, "axes.spines.top": False,
                          "axes.spines.right": False, "axes.grid": True, "grid.alpha": 0.3})
-    colors = dict(zip(STRATEGY_ORDER, ["#4c72b0", "#4c72b0", "#dd8452", "#c44e52", "#8172b3",
-                                       "#ccb974", "#55a868", "#64b5cd"]))
-    st = success_table(t).set_index("condition")
-    made = []
+    colors = {"No retry": "#4c72b0", "Single look": "#4c72b0", "Averaging only": "#dd8452", "Re-observe": "#c44e52",
+              "Retries only": "#8172b3", "Expanding ring": "#ccb974", "Contact-informed": "#55a868",
+              "Contact + rotate": "#2f6b3a", "Averaging + retries": "#64b5cd"}
+    t = newest_per_setting(t)
+    st_all = success_table(t).set_index("condition")
+    st = st_all[st_all.variant == ""]        # main runs; robustness variants only go to fig9
+    tm = t[t.variant == ""]
+    made, failed = [], []
 
     def save(fig, name):
         fig.tight_layout()
@@ -253,13 +280,15 @@ def figures(t, outdir):
         plt.close(fig)
         made.append(name)
 
-    def curve(ax, rows, label, color, offset=0.0, dashed=False):
+    def ordered(methods):
+        return [m for m in STRATEGY_ORDER if m in set(methods)] + sorted(set(methods) - set(STRATEGY_ORDER))
+
+    def curve(ax, rows, label, color, offset=0.0):
         rows = rows.sort_values("sigma_cm")
         x = rows.sigma_cm + offset
         y = rows.success_rate * 100
         err = [(y - rows.ci95_low * 100).clip(lower=0), (rows.ci95_high * 100 - y).clip(lower=0)]
-        ax.errorbar(x, y, yerr=err, marker="o", capsize=3, lw=2, ms=5, color=color, label=label,
-                    ls="--" if dashed else "-")
+        ax.errorbar(x, y, yerr=err, marker="o", capsize=3, lw=2, ms=5, color=color, label=label)
 
     def finish_curve(ax, xlabel):
         ax.set_ylim(-3, 105)
@@ -267,11 +296,15 @@ def figures(t, outdir):
         ax.set_xlabel(xlabel)
         ax.legend(frameon=False, fontsize=9)
 
-    # 1. Random (i.i.d.) noise: only measured points, no imputed values
-    iid = st[(st.delay_ms == 0) & ((st.noise_type == "iid") | (st.noise_type == "none"))]
-    if len(iid):
+    bias = st[(st.noise_type == "bias") & (st.delay_ms == 0) & ~st.method.isin(EARLIER_BIAS_METHODS)]
+
+    def fig1_iid_noise():
+        # Only measured points: a controller appears only at the noise levels it was run at
+        iid = st[(st.delay_ms == 0) & st.noise_type.isin(["iid", "none"])]
+        if iid.empty:
+            return
         fig, ax = plt.subplots(figsize=(6.4, 4))
-        methods = [m for m in STRATEGY_ORDER if m in set(iid.method)]
+        methods = ordered(iid.method)
         for j, m in enumerate(methods):
             curve(ax, iid[iid.method == m], m, colors.get(m), offset=(j - (len(methods) - 1) / 2) * 0.04)
         ax.set_xticks(sorted(iid.sigma_cm.unique()))
@@ -279,11 +312,11 @@ def figures(t, outdir):
         ax.set_title("Random noise: success by controller (95% Wilson intervals)")
         save(fig, "fig1_iid_noise")
 
-    # 2. Persistent bias: every strategy present, including no retry
-    bias = st[(st.noise_type == "bias") & (st.delay_ms == 0) & ~st.method.isin(EARLIER_BIAS_METHODS)]
-    if len(bias):
+    def fig2_bias_strategies():
+        if bias.empty:
+            return
         fig, ax = plt.subplots(figsize=(6.4, 4))
-        methods = [m for m in STRATEGY_ORDER if m in set(bias.method)] + sorted(set(bias.method) - set(STRATEGY_ORDER))
+        methods = ordered(bias.method)
         for j, m in enumerate(methods):
             curve(ax, bias[bias.method == m], m, colors.get(m), offset=(j - (len(methods) - 1) / 2) * 0.05)
         ax.set_xticks(sorted(bias.sigma_cm.unique()))
@@ -291,36 +324,42 @@ def figures(t, outdir):
         ax.set_title("Persistent bias: success by recovery strategy")
         save(fig, "fig2_bias_strategies")
 
-    # 3. Capture radius: success by perception error
-    edges = [0, 10, 20, 25, 30, 35, 40, 50, 60, 80, 1000]
-    labels = [f"{a}–{b}" if b < 1000 else f">{a}" for a, b in zip(edges[:-1], edges[1:])]
-    groups = {"Single look": (t.method.isin(["Single look", "No retry"])) & (t.sigma_cm > 0) & (t.delay_ms == 0)}
-    for m in ["Re-observe", "Expanding ring", "Contact-informed"]:
-        groups[m] = (t.noise_type == "bias") & (t.method == m)
-    fig, ax = plt.subplots(figsize=(7.2, 4))
-    for m, msk in groups.items():
-        g = t[msk]
-        if g.empty:
-            continue
-        b = pd.cut(g.perception_error_mm, edges, labels=labels)
-        r = g.groupby(b, observed=False).success.agg(["mean", "count"])
-        r = r[r["count"] > 0]
-        ax.plot([labels.index(i) for i in r.index], r["mean"] * 100, marker="o", lw=2, color=colors.get(m), label=m)
-    ax.set_xticks(range(len(labels)))
-    ax.set_xticklabels(labels, rotation=35, ha="right")
-    finish_curve(ax, "Perception error of the first look (mm)")
-    ax.set_title("Success by perception error")
-    save(fig, "fig3_capture_radius")
+    def fig3_capture_radius():
+        edges = [0, 10, 20, 25, 30, 35, 40, 50, 60, 80, 1000]
+        labels = [f"{a}–{b}" if b < 1000 else f">{a}" for a, b in zip(edges[:-1], edges[1:])]
+        groups = {"Single look": tm.method.isin(["Single look", "No retry"]) & (tm.sigma_cm > 0) & (tm.delay_ms == 0)}
+        for m in ["Re-observe", "Expanding ring", "Contact-informed", "Contact + rotate"]:
+            groups[m] = (tm.noise_type == "bias") & (tm.method == m)
+        fig, ax = plt.subplots(figsize=(7.2, 4))
+        for m, msk in groups.items():
+            g = tm[msk]
+            if g.empty:
+                continue
+            b = pd.cut(g.perception_error_mm, edges, labels=labels)
+            r = g.groupby(b, observed=False).success.agg(["mean", "count"])
+            r = r[r["count"] > 0]
+            xs = [labels.index(str(i)) for i in r.index]
+            ax.plot(xs, list(r["mean"] * 100), marker="o", lw=2, color=colors.get(m), label=m)
+        ax.set_xticks(range(len(labels)))
+        ax.set_xticklabels(labels, rotation=35, ha="right")
+        finish_curve(ax, "Perception error of the first look (mm)")
+        ax.set_title("Success by perception error")
+        save(fig, "fig3_capture_radius")
 
-    # 4. Ablation at 3 cm: averaging vs retries, random noise vs bias
-    pairs = {"One look": ("noise_3cm", "bias3cm_openloop"), "Averaging only": ("iid3cm_filter_only", "bias3cm_filter_only"),
-             "Retries only": ("iid3cm_retries_only", "bias3cm_retries_only"), "Both": ("adaptive_noise_3cm", "bias3cm_adaptive")}
-    pairs = {k: v for k, v in pairs.items() if v[0] in st.index or v[1] in st.index}
-    if pairs:
+    def fig4_ablation_3cm():
+        def first(*names):
+            return next((n for n in names if n in st.index), None)
+        pairs = {"One look": (first("iid3cm_openloop", "noise_3cm"), first("bias3cm_openloop")),
+                 "Averaging only": (first("iid3cm_filter_only"), first("bias3cm_filter_only")),
+                 "Retries only": (first("iid3cm_retries_only"), first("bias3cm_retries_only")),
+                 "Both": (first("iid3cm_adaptive", "adaptive_noise_3cm"), first("bias3cm_adaptive"))}
+        pairs = {k: v for k, v in pairs.items() if v[0] or v[1]}
+        if not pairs:
+            return
         fig, ax = plt.subplots(figsize=(6.4, 4))
         x = np.arange(len(pairs))
         for j, (lab, col) in enumerate([("Random noise", "#4c72b0"), ("Persistent bias", "#c44e52")]):
-            vals = [st.loc[v[j]] if v[j] in st.index else None for v in pairs.values()]
+            vals = [st.loc[v[j]] if v[j] else None for v in pairs.values()]
             ys = [v.success_rate * 100 if v is not None else np.nan for v in vals]
             lo = [max(0, v.success_rate * 100 - v.ci95_low * 100) if v is not None else 0 for v in vals]
             hi = [max(0, v.ci95_high * 100 - v.success_rate * 100) if v is not None else 0 for v in vals]
@@ -337,10 +376,11 @@ def figures(t, outdir):
         ax.set_title("3 cm: what averaging and retries each add")
         save(fig, "fig4_ablation_3cm")
 
-    # 5. Time: success within the budget and time of successful trials (failed trials excluded)
-    if len(bias):
+    def fig5_time():
+        if bias.empty:
+            return
         fig, axs = plt.subplots(1, 2, figsize=(10, 4))
-        methods = [m for m in STRATEGY_ORDER if m in set(bias.method)]
+        methods = ordered(bias.method)
         sigmas = sorted(bias.sigma_cm.unique())
         w = 0.8 / max(len(methods), 1)
         for j, m in enumerate(methods):
@@ -357,63 +397,107 @@ def figures(t, outdir):
         axs[0].legend(frameon=False, fontsize=8)
         save(fig, "fig5_time")
 
-    # 6. Contact-informed success by bias direction relative to the closing axis
-    c = t[(t.noise_type == "bias") & (t.method == "Contact-informed") & t.bias_angle_deg.notna()]
-    if len(c):
-        bins = pd.cut(c.bias_angle_deg, [-0.1, 30, 60, 90], labels=["Along (0–30°)", "Diagonal (30–60°)", "Across (60–90°)"])
-        r = c.groupby([c.sigma_cm, bins], observed=False).success.agg(["mean", "count"]).reset_index()
-        sigmas = sorted(r.sigma_cm.unique())
-        fig, ax = plt.subplots(figsize=(6.4, 4))
-        for j, (lab, col) in enumerate(zip(["Along (0–30°)", "Diagonal (30–60°)", "Across (60–90°)"], ["#55a868", "#ccb974", "#c44e52"])):
-            rr = r[r.bias_angle_deg == lab].set_index("sigma_cm").reindex(sigmas)
-            xs = np.arange(len(sigmas)) + (j - 1) * 0.27
-            ax.bar(xs, rr["mean"].fillna(0) * 100, 0.25, color=col, label=lab)
-            for xi, m, n in zip(xs, rr["mean"].fillna(0), rr["count"].fillna(0)):
-                if n > 0:
-                    ax.text(xi, m * 100 + 1, f"{m * 100:.0f}%\nn={int(n)}", ha="center", va="bottom", fontsize=7)
-        ax.set_xticks(range(len(sigmas)))
-        ax.set_xticklabels([f"{s:g} cm" for s in sigmas])
-        ax.set_ylim(0, 138)
-        ax.set_yticks([0, 20, 40, 60, 80, 100])
-        ax.set_ylabel("Success rate (%)")
-        ax.set_xlabel("Persistent bias σ")
-        ax.legend(frameon=False, fontsize=8, ncol=3, loc="upper center")
-        ax.set_title("Contact-informed: success by bias direction vs gripper closing axis")
+    def fig6_bias_direction():
+        methods = [m for m in ["Contact-informed", "Contact + rotate"] if m in set(tm.method)]
+        if not methods:
+            return
+        names = ["Along (0–30°)", "Diagonal (30–60°)", "Across (60–90°)"]
+        fig, axs = plt.subplots(1, len(methods), figsize=(6.4 * len(methods), 4), sharey=True, squeeze=False)
+        for ax, method in zip(axs[0], methods):
+            c = tm[(tm.noise_type == "bias") & (tm.method == method) & tm.bias_angle_deg.notna()]
+            bins = pd.cut(c.bias_angle_deg, [-0.1, 30, 60, 90], labels=names)
+            r = c.groupby([c.sigma_cm, bins], observed=False).success.agg(["mean", "count"]).reset_index()
+            sigmas = sorted(r.sigma_cm.unique())
+            for j, (lab, col) in enumerate(zip(names, ["#55a868", "#ccb974", "#c44e52"])):
+                rr = r[r.bias_angle_deg.astype(str) == lab].set_index("sigma_cm").reindex(sigmas)
+                xs = np.arange(len(sigmas)) + (j - 1) * 0.27
+                ax.bar(xs, rr["mean"].fillna(0) * 100, 0.25, color=col, label=lab)
+                for xi, m, n in zip(xs, rr["mean"].fillna(0), rr["count"].fillna(0)):
+                    if n > 0:
+                        ax.text(xi, m * 100 + 1, f"{m * 100:.0f}%\nn={int(n)}", ha="center", va="bottom", fontsize=7)
+            ax.set_xticks(range(len(sigmas)))
+            ax.set_xticklabels([f"{s:g} cm" for s in sigmas])
+            ax.set_ylim(0, 138)
+            ax.set_yticks([0, 20, 40, 60, 80, 100])
+            ax.set_xlabel("Persistent bias σ")
+            ax.legend(frameon=False, fontsize=8, ncol=3, loc="upper center")
+            ax.set_title(f"{method}: success by bias direction vs closing axis")
+        axs[0][0].set_ylabel("Success rate (%)")
         save(fig, "fig6_bias_direction")
 
-    # 7. Placement error of successful trials (horizontal, so labels never overlap)
-    keep = st[(st.delay_ms == 0) & (st.successes > 0) & (st.noise_type != "other")].sort_values(["noise_type", "sigma_cm", "method"])
-    data = [t[(t.condition == cnd) & t.success].place_error_mm.values for cnd in keep.index]
-    names = [f"{r.noise_type} {r.sigma_cm:g} cm · {r.method}" if r.noise_type != "none" else "Nominal" for r in keep.itertuples()]
-    fig, ax = plt.subplots(figsize=(7, 0.28 * len(names) + 1.2))
-    try:
-        ax.boxplot(data, orientation="horizontal", showfliers=True, widths=0.6)   # matplotlib >= 3.10
-    except TypeError:
-        ax.boxplot(data, vert=False, showfliers=True, widths=0.6)                 # older matplotlib
-    ax.set_yticks(range(1, len(names) + 1))
-    ax.set_yticklabels(names, fontsize=8)
-    ax.axvline(30, color="#c44e52", ls="--", lw=1)
-    ax.set_xlabel("Placement error on successful trials (mm); dashed = 30 mm success threshold")
-    save(fig, "fig7_placement_error")
+    def fig7_placement_error():
+        keep = st[(st.delay_ms == 0) & (st.successes > 0) & (st.noise_type != "other")]
+        keep = keep.sort_values(["noise_type", "sigma_cm", "method"])
+        data = [tm[(tm.condition == cnd) & tm.success].place_error_mm.values for cnd in keep.index]
+        names = [f"{r.noise_type} {r.sigma_cm:g} cm · {r.method}" if r.noise_type != "none" else "Nominal"
+                 for r in keep.itertuples()]
+        fig, ax = plt.subplots(figsize=(7, 0.28 * len(names) + 1.2))
+        try:
+            ax.boxplot(data, orientation="horizontal", showfliers=True, widths=0.6)   # matplotlib >= 3.10
+        except TypeError:
+            ax.boxplot(data, vert=False, showfliers=True, widths=0.6)                 # older matplotlib
+        ax.set_yticks(range(1, len(names) + 1))
+        ax.set_yticklabels(names, fontsize=8)
+        ax.axvline(30, color="#c44e52", ls="--", lw=1)
+        ax.set_xlabel("Placement error on successful trials (mm); dashed = 30 mm success threshold")
+        save(fig, "fig7_placement_error")
 
-    # 8. Success if attempts were capped at k
-    ab = attempt_budget(t[(t.noise_type == "bias") & ~t.method.isin(EARLIER_BIAS_METHODS)])
-    if len(ab):
+    def fig8_attempt_budget():
+        ab = attempt_budget(tm[(tm.noise_type == "bias") & ~tm.method.isin(EARLIER_BIAS_METHODS)])
+        if ab.empty:
+            return
         ab = ab[ab.groupby("sigma_cm").max_attempts.transform("max") > 1]   # skip levels where nobody retried
-    if len(ab):
+        if ab.empty:
+            return
         sigmas = sorted(ab.sigma_cm.unique())
-        fig, axs = plt.subplots(1, len(sigmas), figsize=(3 * len(sigmas), 3.4), sharey=True)
-        axs = np.atleast_1d(axs)
-        for ax, s in zip(axs, sigmas):
-            for m, g in ab[ab.sigma_cm == s].groupby("method"):
+        fig, axs = plt.subplots(1, len(sigmas), figsize=(3 * len(sigmas), 3.4), sharey=True, squeeze=False)
+        for ax, s in zip(axs[0], sigmas):
+            for m in ordered(ab[ab.sigma_cm == s].method):
+                g = ab[(ab.sigma_cm == s) & (ab.method == m)]
                 ax.plot(g.max_attempts, g.success_rate * 100, marker="o", ms=3, color=colors.get(m), label=m)
             ax.set_title(f"bias {s:g} cm")
             ax.set_xlabel("Max grasp attempts")
             ax.set_xticks(range(1, int(ab.max_attempts.max()) + 1))
-        axs[0].set_ylabel("Success rate (%)")
-        axs[-1].legend(frameon=False, fontsize=7)
+        axs[0][0].set_ylabel("Success rate (%)")
+        axs[0][-1].legend(frameon=False, fontsize=7)
         save(fig, "fig8_attempt_budget")
-    return made
+
+    def fig9_robustness():
+        var = st_all[(st_all.variant != "") & (st_all.noise_type == "bias")]
+        if var.empty:
+            return
+        sigmas = sorted(var.sigma_cm.unique())
+        variants = [""] + sorted(var.variant.unique())
+        fig, axs = plt.subplots(1, len(sigmas), figsize=(6.4 * len(sigmas), 4), sharey=True, squeeze=False)
+        for ax, s in zip(axs[0], sigmas):
+            here = st_all[(st_all.noise_type == "bias") & (st_all.sigma_cm == s) & st_all.variant.isin(variants)
+                          & ~st_all.method.isin(EARLIER_BIAS_METHODS)]
+            methods = ordered(here[here.variant != ""].method)
+            w = 0.8 / len(variants)
+            for j, v in enumerate(variants):
+                r = here[here.variant == v].set_index("method").reindex(methods)
+                xs = np.arange(len(methods)) + (j - (len(variants) - 1) / 2) * w
+                y = r.success_rate * 100
+                err = [(y - r.ci95_low * 100).clip(lower=0).fillna(0), (r.ci95_high * 100 - y).clip(lower=0).fillna(0)]
+                ax.bar(xs, y.fillna(0), w, yerr=err, capsize=2, label=v or "main runs")
+            ax.set_xticks(range(len(methods)))
+            ax.set_xticklabels(methods, rotation=20, ha="right")
+            ax.set_ylim(0, 105)
+            ax.set_title(f"bias {s:g} cm: does the ranking hold?")
+            ax.legend(frameon=False, fontsize=8)
+        axs[0][0].set_ylabel("Success rate (%)")
+        save(fig, "fig9_robustness")
+
+    for make in (fig1_iid_noise, fig2_bias_strategies, fig3_capture_radius, fig4_ablation_3cm, fig5_time,
+                 fig6_bias_direction, fig7_placement_error, fig8_attempt_budget, fig9_robustness):
+        try:
+            make()
+        except Exception:  # one broken figure should not stop the others
+            plt.close("all")
+            failed.append(make.__name__)
+            print(f"\n{make.__name__} failed; the other figures are still made. Paste this to get it fixed:")
+            traceback.print_exc()
+    return made, failed
 
 
 # ---------------------------------------------------------------- commands
@@ -458,12 +542,14 @@ def cmd_figures(args):
     success_table(t).to_csv(tabdir / "success_rates.csv", index=False, float_format="%.4f")
     paired_tests(t).to_csv(tabdir / "paired_tests.csv", index=False, float_format="%.4g")
     attempt_budget(t).to_csv(tabdir / "attempt_budget.csv", index=False, float_format="%.4f")
-    made = figures(t, figdir)
+    made, failed = figures(t, figdir)
     inc = inv[inv.status == "used_incomplete"]
     print(f"{len(t)} trials from {inv.status.isin(['used', 'used_incomplete']).sum()} runs.")
     if len(inc):
         print("Incomplete runs still in use: " + ", ".join(f"{r.file} ({r.trials})" for r in inc.itertuples()))
     print(f"Figures: {', '.join(made)} -> {figdir}")
+    if failed:
+        print(f"Figures that failed (see the messages above): {', '.join(failed)}")
     print(f"Tables: success_rates.csv, paired_tests.csv, attempt_budget.csv -> {tabdir}")
 
 

@@ -105,7 +105,7 @@ class PickPlace(Node):
         self.max_grasp_retries = p("max_grasp_retries", 6).value
         self.perception_samples = p("perception_samples", 4).value
         self.retry_search_step = p("retry_search_step", 0.015).value
-        # Retry search strategy: "reobserve", "fixed", "expanding", or "contact_informed"
+        # Retry search strategy: "reobserve", "fixed", "expanding", "contact_informed" or "contact_rotate"
         self.retry_strategy = p("retry_strategy", "contact_informed").value
         self.finger_half_span = p("finger_half_span", 0.04).value
         # Encoder-based proprioceptive contact/force sensing
@@ -441,7 +441,17 @@ class PickPlace(Node):
         """Pick the object believed to be at (x, y, z, yaw) and place it at (place_x, place_y).
         Supports independent ablation flags: enable_filtering, enable_grasp_check,
         enable_retries, and enable_slip_check (or adaptive_recovery=True for all four),
-        plus retry_strategy: 'reobserve', 'fixed', 'expanding', or 'contact_informed'.
+        plus retry_strategy: 'reobserve', 'fixed', 'expanding', 'contact_informed' or 'contact_rotate'.
+
+        contact_rotate = contact_informed plus one extra move. A finger landing on the block only says
+        where the block is along the gripper's closing axis. When the fingers instead close on nothing,
+        the block is probably off to the side, across that axis, so the next attempt probes the same
+        spot again with the gripper turned 90 degrees: the old "across" direction is now the closing
+        direction, where a finger can land on the block and trigger a contact-informed shift. Each spot
+        is probed this way once; after that the expanding-ring search takes over, as in contact_informed.
+        After a contact-informed shift, contact_rotate keeps the gripper yaw at which the contact
+        happened, so the shift lies along the closing axis, the direction the open gripper tolerates most.
+
         Returns None on success, otherwise the name of the step that failed."""
         log = self.get_logger()
         self.gripper(self.gripper_open, "Opening gripper")
@@ -458,16 +468,24 @@ class PickPlace(Node):
         fixed_offsets = [(s, 0.0), (-s, 0.0), (0.0, s), (0.0, -s)]
         expanding_offsets = self._expanding_ring_offsets()
         ring_idx = 0
-        contact_queue = []  # priority (tx, ty) candidates when a finger lands on top of the block
+        contact_queue = []  # priority (tx, ty, grasp_yaw) candidates when a finger lands on top of the block
+        contact_mode = self.retry_strategy in ("contact_informed", "contact_rotate")
+        rotate_mode = self.retry_strategy == "contact_rotate"
+        rotate_spot = None    # contact_rotate: spot to probe again with the gripper turned 90 degrees
+        probed_spots = set()  # contact_rotate: spots already probed in both orientations
 
         cur_x, cur_y, cur_z, cur_yaw = base_x, base_y, base_z, base_yaw_obs
         grasp_yaw = None
+        prev_grasp_yaw = None
         orig_cart_scale = self.cartesian_speed_scaling
         self.last_grasp_attempts = 0
+        self.last_contact_events = 0  # times a finger landed on the block (drive_joint stayed near open)
+        self.last_rotate_probes = 0   # contact_rotate: 90-degree probes made
 
         try:
             for attempt in range(max_attempts):
                 self.last_grasp_attempts = attempt + 1
+                yaw_hint = None  # contact_rotate: preferred gripper yaw for this attempt
                 if attempt > 0:
                     self.cartesian_speed_scaling = max(0.10, orig_cart_scale * 0.65)
                     if self.retry_strategy == "reobserve":
@@ -483,9 +501,17 @@ class PickPlace(Node):
                         dx_loc, dy_loc = fixed_offsets[(attempt - 1) % len(fixed_offsets)]
                         cur_x, cur_y = base_x + dx_loc, base_y + dy_loc
                         log.info(f"[Adaptive:fixed] Retry {attempt}/{max_attempts - 1}: offset=({dx_loc:+.3f}, {dy_loc:+.3f})")
-                    elif self.retry_strategy == "contact_informed" and contact_queue:
-                        cur_x, cur_y = contact_queue.pop(0)
+                    elif contact_mode and contact_queue:
+                        cur_x, cur_y, contact_yaw = contact_queue.pop(0)
+                        if rotate_mode:
+                            yaw_hint = contact_yaw
                         log.info(f"[Adaptive:contact] Retry {attempt}/{max_attempts - 1}: shifting to ({cur_x:.3f}, {cur_y:.3f})")
+                    elif rotate_mode and rotate_spot is not None and prev_grasp_yaw is not None:
+                        cur_x, cur_y = rotate_spot
+                        rotate_spot = None
+                        yaw_hint = "rotate"
+                        self.last_rotate_probes += 1
+                        log.info(f"[Adaptive:rotate] Retry {attempt}/{max_attempts - 1}: same spot ({cur_x:.3f}, {cur_y:.3f}), gripper turned 90 deg")
                     else:
                         # "expanding" or "contact_informed" fallback after 0.850 empty miss
                         dx_loc, dy_loc = expanding_offsets[ring_idx % len(expanding_offsets)]
@@ -494,8 +520,20 @@ class PickPlace(Node):
                         log.info(f"[Adaptive:expanding] Retry {attempt}/{max_attempts - 1}: offset=({dx_loc:+.3f}, {dy_loc:+.3f})")
 
                 base_yaw = math.remainder(cur_yaw, math.pi / 2.0)
+                yaw_candidates = [base_yaw, base_yaw + math.pi / 2.0, base_yaw - math.pi / 2.0]
+                if yaw_hint == "rotate":
+                    # Both of these put the closing axis at 90 degrees to the last attempt's; if neither is
+                    # reachable, fall back to the usual yaws rather than giving up on the trial.
+                    yaw_candidates = [prev_grasp_yaw + math.pi / 2.0, prev_grasp_yaw - math.pi / 2.0] + yaw_candidates
+                elif yaw_hint is not None:
+                    yaw_candidates = [yaw_hint] + yaw_candidates
+                unique = []
+                for yaw in yaw_candidates:  # drop repeats (same hand pose), keep the order
+                    if all(abs(math.remainder(yaw - u, 2.0 * math.pi)) > 1e-3 for u in unique):
+                        unique.append(yaw)
+                yaw_candidates = unique
                 grasp_yaw = None
-                for yaw in (base_yaw, base_yaw + math.pi / 2.0, base_yaw - math.pi / 2.0):
+                for yaw in yaw_candidates:
                     if self.move_to(
                         self._hand_pose(cur_x, cur_y, cur_z + self.approach_height, yaw),
                         "Moving above the block",
@@ -506,6 +544,9 @@ class PickPlace(Node):
                 if grasp_yaw is None:
                     log.error("Could not reach a pose above the block.")
                     return "approach"
+                if yaw_hint == "rotate" and abs(math.remainder(grasp_yaw - prev_grasp_yaw, math.pi)) < 1e-3:
+                    log.warn("[Adaptive:rotate] The turned gripper pose was unreachable; probing with the previous yaw.")
+                prev_grasp_yaw = grasp_yaw
 
                 grasp_z = cur_z + self.grasp_z_offset
                 if not self.move_linear(self._hand_pose(cur_x, cur_y, grasp_z, grasp_yaw), "Descending to the block"):
@@ -524,12 +565,13 @@ class PickPlace(Node):
                         f"[EncoderForce] Contact detected via arm encoders "
                         f"(z_residual={z_res * 1000.0:.1f} mm, effort={eff:.2f}); shifting along closing axis."
                     )
-                    if self.retry_strategy == "contact_informed":
+                    if contact_mode:
                         cy_x, cy_y = math.sin(grasp_yaw), -math.cos(grasp_yaw)
                         span = self.finger_half_span
+                        self.last_contact_events += 1
                         contact_queue = [
-                            (cur_x + span * cy_x, cur_y + span * cy_y),
-                            (cur_x - span * cy_x, cur_y - span * cy_y),
+                            (cur_x + span * cy_x, cur_y + span * cy_y, grasp_yaw),
+                            (cur_x - span * cy_x, cur_y - span * cy_y, grasp_yaw),
                         ] + contact_queue
                     self.move_linear(
                         self._hand_pose(cur_x, cur_y, cur_z + self.approach_height, grasp_yaw),
@@ -550,7 +592,7 @@ class PickPlace(Node):
                     if attempt < max_attempts - 1:
                         # Contact-informed logic: 0.000 means a finger hit top of block -> shift +/- half_span along closing axis
                         if (
-                            self.retry_strategy == "contact_informed"
+                            contact_mode
                             and self.gripper_type == "joint_trajectory"
                             and abs(grip - self.gripper_open) < 0.15
                         ):
@@ -558,12 +600,18 @@ class PickPlace(Node):
                             cy_x = math.sin(grasp_yaw)
                             cy_y = -math.cos(grasp_yaw)
                             span = self.finger_half_span
+                            self.last_contact_events += 1
                             contact_queue = [
-                                (cur_x + span * cy_x, cur_y + span * cy_y),
-                                (cur_x - span * cy_x, cur_y - span * cy_y),
+                                (cur_x + span * cy_x, cur_y + span * cy_y, grasp_yaw),
+                                (cur_x - span * cy_x, cur_y - span * cy_y, grasp_yaw),
                             ] + contact_queue
                             log.warn(f"[Adaptive:contact] Finger hit block top ({grip:.3f}); queued closing-axis shifts.")
                         else:
+                            if rotate_mode:
+                                spot = (round(cur_x, 3), round(cur_y, 3))
+                                if spot not in probed_spots:
+                                    probed_spots.add(spot)
+                                    rotate_spot = (cur_x, cur_y)
                             log.warn(f"[Adaptive] Grasp check failed ({self.gripper_joint} = {grip:.3f}); recovering.")
                         self.gripper(self.gripper_open, "Opening gripper")
                         self.move_linear(
