@@ -1,0 +1,87 @@
+condition,method,noise_type,sigma_cm,max_attempts,success_rate,trials
+bias1cm_contact,Contact-informed,bias,1.0000,1,1.0000,50
+bias1cm_expanding,Expanding ring,bias,1.0000,1,1.0000,50
+bias1cm_openloop,No retry,bias,1.0000,1,1.0000,50
+bias1cm_reobserve,Re-observe,bias,1.0000,1,1.0000,50
+bias2cm_contact,Contact-informed,bias,2.0000,1,0.7600,50
+bias2cm_contact,Contact-informed,bias,2.0000,2,0.8600,50
+bias2cm_contact,Contact-informed,bias,2.0000,3,0.9200,50
+bias2cm_contact,Contact-informed,bias,2.0000,4,0.9600,50
+bias2cm_contact,Contact-informed,bias,2.0000,5,0.9600,50
+bias2cm_contact,Contact-informed,bias,2.0000,6,0.9600,50
+bias2cm_contact,Contact-informed,bias,2.0000,7,0.9800,50
+bias2cm_expanding,Expanding ring,bias,2.0000,1,0.7200,50
+bias2cm_expanding,Expanding ring,bias,2.0000,2,0.8000,50
+bias2cm_expanding,Expanding ring,bias,2.0000,3,0.8400,50
+bias2cm_expanding,Expanding ring,bias,2.0000,4,0.8600,50
+bias2cm_expanding,Expanding ring,bias,2.0000,5,0.9000,50
+bias2cm_expanding,Expanding ring,bias,2.0000,6,0.9000,50
+bias2cm_expanding,Expanding ring,bias,2.0000,7,0.9200,50
+bias2cm_openloop,No retry,bias,2.0000,1,0.7000,50
+bias2cm_reobserve,Re-observe,bias,2.0000,1,0.7200,50
+bias2cm_reobserve,Re-observe,bias,2.0000,2,0.7200,50
+bias2cm_reobserve,Re-observe,bias,2.0000,3,0.7200,50
+bias2cm_reobserve,Re-observe,bias,2.0000,4,0.7400,50
+bias2cm_reobserve,Re-observe,bias,2.0000,5,0.7400,50
+bias2cm_reobserve,Re-observe,bias,2.0000,6,0.7400,50
+bias2cm_reobserve,Re-observe,bias,2.0000,7,0.7400,50
+bias3cm_contact,Contact-informed,bias,3.0000,1,0.4000,50
+bias3cm_contact,Contact-informed,bias,3.0000,2,0.5200,50
+bias3cm_contact,Contact-informed,bias,3.0000,3,0.5800,50
+bias3cm_contact,Contact-informed,bias,3.0000,4,0.6000,50
+bias3cm_contact,Contact-informed,bias,3.0000,5,0.6200,50
+bias3cm_contact,Contact-informed,bias,3.0000,6,0.6400,50
+bias3cm_contact,Contact-informed,bias,3.0000,7,0.6800,50
+bias3cm_expanding,Expanding ring,bias,3.0000,1,0.4400,50
+bias3cm_expanding,Expanding ring,bias,3.0000,2,0.5000,50
+bias3cm_expanding,Expanding ring,bias,3.0000,3,0.5800,50
+bias3cm_expanding,Expanding ring,bias,3.0000,4,0.5800,50
+bias3cm_expanding,Expanding ring,bias,3.0000,5,0.5800,50
+bias3cm_expanding,Expanding ring,bias,3.0000,6,0.6000,50
+bias3cm_expanding,Expanding ring,bias,3.0000,7,0.6800,50
+bias3cm_openloop,No retry,bias,3.0000,1,0.4200,50
+bias3cm_reobserve,Re-observe,bias,3.0000,1,0.4000,50
+bias3cm_reobserve,Re-observe,bias,3.0000,2,0.4400,50
+bias3cm_reobserve,Re-observe,bias,3.0000,3,0.4400,50
+bias3cm_reobserve,Re-observe,bias,3.0000,4,0.4800,50
+bias3cm_reobserve,Re-observe,bias,3.0000,5,0.5200,50
+bias3cm_reobserve,Re-observe,bias,3.0000,6,0.5200,50
+bias3cm_reobserve,Re-observe,bias,3.0000,7,0.5200,50
+bias5cm_contact,Contact-informed,bias,5.0000,1,0.1600,50
+bias5cm_contact,Contact-informed,bias,5.0000,2,0.3200,50
+bias5cm_contact,Contact-informed,bias,5.0000,3,0.4400,50
+bias5cm_contact,Contact-informed,bias,5.0000,4,0.4800,50
+bias5cm_contact,Contact-informed,bias,5.0000,5,0.5000,50
+bias5cm_contact,Contact-informed,bias,5.0000,6,0.5200,50
+bias5cm_contact,Contact-informed,bias,5.0000,7,0.5200,50
+bias5cm_expanding,Expanding ring,bias,5.0000,1,0.1600,50
+bias5cm_expanding,Expanding ring,bias,5.0000,2,0.2400,50
+bias5cm_expanding,Expanding ring,bias,5.0000,3,0.2600,50
+bias5cm_expanding,Expanding ring,bias,5.0000,4,0.2600,50
+bias5cm_expanding,Expanding ring,bias,5.0000,5,0.2600,50
+bias5cm_expanding,Expanding ring,bias,5.0000,6,0.2800,50
+bias5cm_expanding,Expanding ring,bias,5.0000,7,0.3200,50
+bias5cm_openloop,No retry,bias,5.0000,1,0.1400,50
+bias5cm_reobserve,Re-observe,bias,5.0000,1,0.1400,50
+bias5cm_reobserve,Re-observe,bias,5.0000,2,0.1400,50
+bias5cm_reobserve,Re-observe,bias,5.0000,3,0.1600,50
+bias5cm_reobserve,Re-observe,bias,5.0000,4,0.1600,50
+bias5cm_reobserve,Re-observe,bias,5.0000,5,0.1600,50
+bias5cm_reobserve,Re-observe,bias,5.0000,6,0.1600,50
+bias5cm_reobserve,Re-observe,bias,5.0000,7,0.1600,50
+iid2cm_filter_only,Averaging only,iid,2.0000,1,0.9400,50
+iid2cm_retries_only,Retries only,iid,2.0000,1,0.7200,50
+iid2cm_retries_only,Retries only,iid,2.0000,2,0.8200,50
+iid2cm_retries_only,Retries only,iid,2.0000,3,0.8800,50
+iid2cm_retries_only,Retries only,iid,2.0000,4,0.9200,50
+iid2cm_retries_only,Retries only,iid,2.0000,5,0.9200,50
+iid2cm_retries_only,Retries only,iid,2.0000,6,0.9200,50
+iid2cm_retries_only,Retries only,iid,2.0000,7,0.9400,50
+iid3cm_filter_only,Averaging only,iid,3.0000,1,0.8400,50
+iid3cm_retries_only,Retries only,iid,3.0000,1,0.4200,50
+iid3cm_retries_only,Retries only,iid,3.0000,2,0.5600,50
+iid3cm_retries_only,Retries only,iid,3.0000,3,0.6200,50
+iid3cm_retries_only,Retries only,iid,3.0000,4,0.6400,50
+iid3cm_retries_only,Retries only,iid,3.0000,5,0.6600,50
+iid3cm_retries_only,Retries only,iid,3.0000,6,0.6800,50
+iid3cm_retries_only,Retries only,iid,3.0000,7,0.7200,50

@@ -1,0 +1,37 @@
+noise_type,sigma_cm,method_a,method_b,paired_trials,success_a,success_b,only_a,only_b,p,p_holm,significant_after_holm
+bias,1,No retry,Re-observe,50,1,1,0,0,1,1,False
+bias,1,No retry,Expanding ring,50,1,1,0,0,1,1,False
+bias,1,No retry,Contact-informed,50,1,1,0,0,1,1,False
+bias,1,Re-observe,Expanding ring,50,1,1,0,0,1,1,False
+bias,1,Re-observe,Contact-informed,50,1,1,0,0,1,1,False
+bias,1,Expanding ring,Contact-informed,50,1,1,0,0,1,1,False
+bias,2,No retry,Re-observe,50,0.7,0.74,0,2,0.5,1,False
+bias,2,No retry,Expanding ring,50,0.7,0.92,0,11,0.0009766,0.01367,True
+bias,2,No retry,Contact-informed,50,0.7,0.98,0,14,0.0001221,0.001953,True
+bias,2,Re-observe,Expanding ring,50,0.74,0.92,0,9,0.003906,0.04297,True
+bias,2,Re-observe,Contact-informed,50,0.74,0.98,0,12,0.0004883,0.007324,True
+bias,2,Expanding ring,Contact-informed,50,0.92,0.98,0,3,0.25,1,False
+bias,3,No retry,Re-observe,50,0.42,0.52,1,6,0.125,0.625,False
+bias,3,No retry,Expanding ring,50,0.42,0.68,1,14,0.0009766,0.01367,True
+bias,3,No retry,Contact-informed,50,0.42,0.68,2,15,0.00235,0.0282,True
+bias,3,Re-observe,Expanding ring,50,0.52,0.68,2,10,0.03857,0.27,False
+bias,3,Re-observe,Contact-informed,50,0.52,0.68,3,11,0.05737,0.3442,False
+bias,3,Expanding ring,Contact-informed,50,0.68,0.68,3,3,1,1,False
+bias,5,No retry,Re-observe,50,0.14,0.16,0,1,1,1,False
+bias,5,No retry,Expanding ring,50,0.14,0.32,0,9,0.003906,0.04297,True
+bias,5,No retry,Contact-informed,50,0.14,0.52,0,19,3.815e-06,6.866e-05,True
+bias,5,Re-observe,Expanding ring,50,0.16,0.32,0,8,0.007812,0.0625,False
+bias,5,Re-observe,Contact-informed,50,0.16,0.52,0,18,7.629e-06,0.0001297,True
+bias,5,Expanding ring,Contact-informed,50,0.32,0.52,1,11,0.006348,0.05713,False
+iid,2,Single look,Averaging only,50,0.7,0.94,0,12,0.0004883,0.003906,True
+iid,2,Single look,Retries only,50,0.7,0.94,0,12,0.0004883,0.003906,True
+iid,2,Single look,Averaging + retries,50,0.7,1,0,15,6.104e-05,0.0006104,True
+iid,2,Averaging only,Retries only,50,0.94,0.94,3,3,1,1,False
+iid,2,Averaging only,Averaging + retries,50,0.94,1,0,3,0.25,0.75,False
+iid,2,Retries only,Averaging + retries,50,0.94,1,0,3,0.25,0.75,False
+iid,3,Single look,Averaging only,50,0.4,0.84,0,22,4.768e-07,5.245e-06,True
+iid,3,Single look,Retries only,50,0.4,0.72,1,17,0.000145,0.001305,True
+iid,3,Single look,Averaging + retries,50,0.4,0.98,0,29,3.725e-09,4.47e-08,True
+iid,3,Averaging only,Retries only,50,0.84,0.72,10,4,0.1796,0.7183,False
+iid,3,Averaging only,Averaging + retries,50,0.84,0.98,1,8,0.03906,0.1953,False
+iid,3,Retries only,Averaging + retries,50,0.72,0.98,1,14,0.0009766,0.005859,True
