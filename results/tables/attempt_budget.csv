@@ -32,13 +32,27 @@ bias2cm_reobserve,Re-observe,bias,2.0000,,4,0.7400,50
 bias2cm_reobserve,Re-observe,bias,2.0000,,5,0.7400,50
 bias2cm_reobserve,Re-observe,bias,2.0000,,6,0.7400,50
 bias2cm_reobserve,Re-observe,bias,2.0000,,7,0.7400,50
-bias3cm_expanding,Expanding ring,bias,3.0000,,1,0.4667,30
-bias3cm_expanding,Expanding ring,bias,3.0000,,2,0.5000,30
-bias3cm_expanding,Expanding ring,bias,3.0000,,3,0.5667,30
-bias3cm_expanding,Expanding ring,bias,3.0000,,4,0.5667,30
-bias3cm_expanding,Expanding ring,bias,3.0000,,5,0.5667,30
-bias3cm_expanding,Expanding ring,bias,3.0000,,6,0.5667,30
-bias3cm_expanding,Expanding ring,bias,3.0000,,7,0.6667,30
+bias3cm_contact,Contact-informed,bias,3.0000,,1,0.4400,50
+bias3cm_contact,Contact-informed,bias,3.0000,,2,0.5600,50
+bias3cm_contact,Contact-informed,bias,3.0000,,3,0.6200,50
+bias3cm_contact,Contact-informed,bias,3.0000,,4,0.6400,50
+bias3cm_contact,Contact-informed,bias,3.0000,,5,0.6600,50
+bias3cm_contact,Contact-informed,bias,3.0000,,6,0.6800,50
+bias3cm_contact,Contact-informed,bias,3.0000,,7,0.7200,50
+bias3cm_contact_rotate,Contact + rotate,bias,3.0000,,1,0.3800,50
+bias3cm_contact_rotate,Contact + rotate,bias,3.0000,,2,0.4600,50
+bias3cm_contact_rotate,Contact + rotate,bias,3.0000,,3,0.6600,50
+bias3cm_contact_rotate,Contact + rotate,bias,3.0000,,4,0.7800,50
+bias3cm_contact_rotate,Contact + rotate,bias,3.0000,,5,0.8200,50
+bias3cm_contact_rotate,Contact + rotate,bias,3.0000,,6,0.8200,50
+bias3cm_contact_rotate,Contact + rotate,bias,3.0000,,7,0.8600,50
+bias3cm_expanding,Expanding ring,bias,3.0000,,1,0.4000,50
+bias3cm_expanding,Expanding ring,bias,3.0000,,2,0.4600,50
+bias3cm_expanding,Expanding ring,bias,3.0000,,3,0.5600,50
+bias3cm_expanding,Expanding ring,bias,3.0000,,4,0.5600,50
+bias3cm_expanding,Expanding ring,bias,3.0000,,5,0.5600,50
+bias3cm_expanding,Expanding ring,bias,3.0000,,6,0.5600,50
+bias3cm_expanding,Expanding ring,bias,3.0000,,7,0.6600,50
 bias3cm_openloop,No retry,bias,3.0000,,1,0.3800,50
 bias3cm_reobserve,Re-observe,bias,3.0000,,1,0.4000,50
 bias3cm_reobserve,Re-observe,bias,3.0000,,2,0.4200,50
