@@ -70,7 +70,7 @@ is_complete() {  # is_complete <condition> <seed>: a full run newer than the tag
 }
 
 run() {  # run <condition> <launch arguments...>
-  local cond=$1 seed latest rows resets
+  local cond=$1 seed latest rows resets started stamp
   shift
   if [ -n "${STATUS_ONLY:-}" ]; then  # count instead of running
     local done_seeds=0 total=0 minutes
@@ -89,10 +89,13 @@ run() {  # run <condition> <launch arguments...>
       continue
     fi
     echo "[run]  $cond seed $seed   ($(date +%H:%M))"
+    started=$(date +%Y%m%d_%H%M%S)
     ros2 launch ur_thesis_control benchmark.launch.py condition:="$cond" seed:="$seed" trials:="$TRIALS" \
       max_grasp_retries:="$RETRIES" "$@" < /dev/null
     latest=$(ls -t "$RESULTS/${cond}_seed${seed}_"*.csv 2>/dev/null | head -1)
-    if [ -z "$latest" ]; then
+    stamp=${latest%.csv}
+    stamp=${stamp: -15}
+    if [ -z "$latest" ] || [[ "$stamp" < "$started" ]]; then  # an older file does not count
       echo "No results file was written for $cond seed $seed. Is Isaac Sim playing and MoveIt running? Stopping."
       exit 1
     fi
