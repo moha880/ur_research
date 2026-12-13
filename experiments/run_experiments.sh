@@ -9,6 +9,8 @@
 #
 # Usage:
 #   bash experiments/run_experiments.sh list                 # show the groups and rough durations
+#   bash experiments/run_experiments.sh status               # what is done and what is left, per session
+#   bash experiments/run_experiments.sh bias3                # one short session (1-4 h)
 #   bash experiments/run_experiments.sh part2a               # one group
 #   bash experiments/run_experiments.sh part1 ablation       # several groups, one after the other
 #   bash experiments/run_experiments.sh variant grip_soft    # after changing the scene by hand
@@ -29,7 +31,12 @@ RETRY_FLAGS="enable_grasp_check:=true enable_retries:=true enable_slip_check:=tr
 
 usage() {
   cat <<'EOF'
-Groups (times are rough, from your earlier runs, including the robot's reset between trials):
+Short sessions (run one at a time, in any order; "status" shows what is left):
+  bias1 ... bias5   Persistent bias at that level: no retry, re-observe, expanding, contact, contact + rotate
+  iid2, iid3, iid4  Random noise at that level: single look, averaging only, retries only, averaging + retries
+  ablation          Persistent bias, 3 cm: averaging only, retries only, averaging + retries
+
+Larger groups (times are rough, from your earlier runs, including the robot's reset between trials):
   part1      Random noise, 2/3/4 cm: single look, averaging only, retries only, averaging + retries   ~5 h
   part2a     Persistent bias, 1/2/3 cm: no retry, re-observe, expanding, contact, contact + rotate     ~8 h
   part2b     Persistent bias, 4/5 cm: the same five strategies                                         ~8 h
@@ -65,6 +72,17 @@ is_complete() {  # is_complete <condition> <seed>: a full run newer than the tag
 run() {  # run <condition> <launch arguments...>
   local cond=$1 seed latest rows resets
   shift
+  if [ -n "${STATUS_ONLY:-}" ]; then  # count instead of running
+    local done_seeds=0 total=0 minutes
+    for seed in $SEEDS; do
+      total=$((total + 1))
+      is_complete "$cond" "$seed" && done_seeds=$((done_seeds + 1))
+    done
+    case $cond in *openloop*) minutes=6 ;; *filter_only*) minutes=7 ;; *) minutes=12 ;; esac
+    LEFT_MIN=$((LEFT_MIN + (total - done_seeds) * minutes))
+    printf "    %-26s %d/%d seeds done\n" "$cond" "$done_seeds" "$total"
+    return
+  fi
   for seed in $SEEDS; do
     if is_complete "$cond" "$seed"; then
       echo "[skip] $cond seed $seed: complete run already exists"
@@ -107,14 +125,8 @@ bias_strategies() {  # bias_strategies <sigma_cm> <suffix> <strategies...> -- <e
 }
 
 part1() {
-  local s common
-  for s in 2 3 4; do
-    common="perception_noise_mode:=iid perception_noise_std:=0.0$s"
-    run "iid${s}cm_openloop" $common
-    run "iid${s}cm_filter_only" $common enable_filtering:=true
-    run "iid${s}cm_retries_only" $common $RETRY_FLAGS retry_strategy:=contact_informed
-    run "iid${s}cm_adaptive" $common enable_filtering:=true $RETRY_FLAGS retry_strategy:=contact_informed
-  done
+  local s
+  for s in 2 3 4; do iid_level "$s"; done
 }
 
 part2() {
@@ -122,6 +134,14 @@ part2() {
   for s in "$@"; do
     bias_strategies "$s" "" openloop reobserve expanding contact contact_rotate --
   done
+}
+
+iid_level() {  # iid_level <sigma_cm>
+  local s=$1 common="perception_noise_mode:=iid perception_noise_std:=0.0$1"
+  run "iid${s}cm_openloop" $common
+  run "iid${s}cm_filter_only" $common enable_filtering:=true
+  run "iid${s}cm_retries_only" $common $RETRY_FLAGS retry_strategy:=contact_informed
+  run "iid${s}cm_adaptive" $common enable_filtering:=true $RETRY_FLAGS retry_strategy:=contact_informed
 }
 
 ablation() {
@@ -148,6 +168,25 @@ if [ $# -eq 0 ] || [ "$1" = "list" ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; 
   usage
   exit 0
 fi
+if [ "$1" = "status" ]; then
+  SINCE_STAMP=$(since_stamp)
+  [ -n "$SINCE_STAMP" ] || { echo "No '$TAG' tag (or set SINCE=YYYYMMDD_HHMMSS)."; exit 1; }
+  STATUS_ONLY=1
+  ALL_MIN=0
+  for session in bias1 bias2 bias3 bias4 bias5 ablation iid2 iid3 iid4; do
+    LEFT_MIN=0
+    echo "$session:"
+    case $session in
+      bias*) part2 "${session#bias}" ;;
+      iid*) iid_level "${session#iid}" ;;
+      ablation) ablation ;;
+    esac
+    if [ "$LEFT_MIN" -eq 0 ]; then echo "    -> done"; else echo "    -> about $(( (LEFT_MIN + 30) / 60 )) h left (rough)"; fi
+    ALL_MIN=$((ALL_MIN + LEFT_MIN))
+  done
+  echo "All sessions: about $(( (ALL_MIN + 30) / 60 )) h left (rough)."
+  exit 0
+fi
 command -v ros2 > /dev/null || { echo "ros2 not found: run ros_env in this terminal first."; exit 1; }
 ros2 pkg prefix ur_thesis_control > /dev/null 2>&1 || {
   echo "ur_thesis_control isn't built: cd ~/thesis_ws && colcon build --symlink-install, then ros_env again."
@@ -168,6 +207,8 @@ while [ $# -gt 0 ]; do
   shift
   case $group in
     part1) part1 ;;
+    bias[1-5]) part2 "${group#bias}" ;;
+    iid[2-4]) iid_level "${group#iid}" ;;
     part2a) part2 1 2 3 ;;
     part2b) part2 4 5 ;;
     ablation) ablation ;;

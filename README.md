@@ -52,6 +52,8 @@ running `sim/xarm6_isaac_scene.py` in the Script Editor) and press Play. Then st
 ```bash
 git tag bench-v1                                   # once, after committing the code to freeze
 bash experiments/run_experiments.sh list           # groups and rough durations
+bash experiments/run_experiments.sh status         # what is done and left, per short session
+bash experiments/run_experiments.sh bias3          # one short session: bias3, bias4, bias5, ablation, iid2, iid3, iid4
 bash experiments/run_experiments.sh part2a         # e.g. persistent bias 1-3 cm, all strategies
 ```
 
