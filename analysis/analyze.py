@@ -6,6 +6,10 @@ Usage (from the repository root):
     python3 analysis/analyze.py select --move       # move unused runs into results/excluded/<reason>/
     python3 analysis/analyze.py figures             # write results/figures/*.png|pdf and results/tables/*.csv
     python3 analysis/analyze.py figures --since 2026-12-10   # only runs started on or after a date
+    python3 analysis/analyze.py figures --since all          # every run, including ones from older code
+
+By default only runs started after the frozen-code tag (bench-v1) are used, so results from
+older controller versions are never mixed with the final ones.
 
 Rules:
   * One run per (condition, seed): the latest complete 10-trial run, or else the latest partial run.
@@ -34,6 +38,7 @@ TRIALS_PER_RUN = 10
 SIDE_PREFIXES = ("teleop", "copilot")          # human-in-the-loop study, not part of this paper
 CLOSING_AXIS_OFFSET_DEG = 90                    # gripper closes along the cube's local y-axis (matches fig. 9)
 TIME_BUDGET_S = 30
+FREEZE_TAG = "bench-v1"                         # runs before this tag's commit used older controller code
 FILE_RE = re.compile(r"^(?P<cond>.+)_seed(?P<seed>\d+)_(?P<date>\d{8})_(?P<time>\d{6})\.csv$")
 
 # ---------------------------------------------------------------- conditions
@@ -454,7 +459,7 @@ def figures(t, outdir):
         for ax, s in zip(axs[0], sigmas):
             for m in ordered(ab[ab.sigma_cm == s].method):
                 g = ab[(ab.sigma_cm == s) & (ab.method == m)]
-                ax.plot(g.max_attempts, g.success_rate * 100, marker="o", ms=3, color=colors.get(m), label=m)
+                ax.plot(g.max_attempts.to_numpy(), (g.success_rate * 100).to_numpy(), marker="o", ms=3, color=colors.get(m), label=m)
             ax.set_title(f"bias {s:g} cm")
             ax.set_xlabel("Max grasp attempts")
             ax.set_xticks(range(1, int(ab.max_attempts.max()) + 1))
@@ -517,7 +522,8 @@ def cmd_select(args):
         return
     in_git = subprocess.run(["git", "-C", str(ROOT), "rev-parse"], capture_output=True).returncode == 0
     moved = 0
-    for r in inv[~inv.status.isin(["used", "used_incomplete"])].itertuples():
+    # Runs from before the cutoff stay where they are: they are older-code runs, not rejects.
+    for r in inv[~inv.status.isin(["used", "used_incomplete", "before_cutoff"])].itertuples():
         src = RESULTS / r.file
         dst_dir = RESULTS / "excluded" / r.status
         dst_dir.mkdir(parents=True, exist_ok=True)
@@ -539,6 +545,8 @@ def cmd_figures(args):
     figdir, tabdir = RESULTS / "figures", RESULTS / "tables"
     figdir.mkdir(exist_ok=True)
     tabdir.mkdir(exist_ok=True)
+    for old in list(figdir.glob("fig*.png")) + list(figdir.glob("fig*.pdf")):
+        old.unlink()   # figures without data in this selection must not linger from an earlier run
     success_table(t).to_csv(tabdir / "success_rates.csv", index=False, float_format="%.4f")
     paired_tests(t).to_csv(tabdir / "paired_tests.csv", index=False, float_format="%.4g")
     attempt_budget(t).to_csv(tabdir / "attempt_budget.csv", index=False, float_format="%.4f")
@@ -553,16 +561,32 @@ def cmd_figures(args):
     print(f"Tables: success_rates.csv, paired_tests.csv, attempt_budget.csv -> {tabdir}")
 
 
+def tag_time(tag=FREEZE_TAG):
+    """Commit time of the frozen-code tag (local time, like the results file names), or None."""
+    out = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%cd", "--date=format:%Y-%m-%d %H:%M:%S", tag],
+                         capture_output=True, text=True)
+    return pd.Timestamp(out.stdout.strip()) if out.returncode == 0 and out.stdout.strip() else None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("select", "figures"):
         p = sub.add_parser(name)
-        p.add_argument("--since", type=pd.Timestamp, default=None,
-                       help="ignore runs started before this date, e.g. 2026-12-10 (use after freezing the code)")
+        p.add_argument("--since", default=None,
+                       help=f"ignore runs started before this date, e.g. 2026-12-10; 'all' uses every run "
+                            f"(default: the commit time of the {FREEZE_TAG} tag)")
         if name == "select":
             p.add_argument("--move", action="store_true", help="move unused files into results/excluded/<reason>/")
     args = ap.parse_args()
+    if args.since is not None:
+        args.since = None if args.since.lower() == "all" else pd.Timestamp(args.since)
+    else:
+        args.since = tag_time()
+        if args.since is None:
+            print(f"No {FREEZE_TAG} tag found: using every run.")
+        else:
+            print(f"Using runs started on or after {args.since} (the {FREEZE_TAG} tag); --since all uses every run.")
     {"select": cmd_select, "figures": cmd_figures}[args.cmd](args)
 
 

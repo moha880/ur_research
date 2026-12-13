@@ -3,3 +3,6 @@ install/
 log/
 __pycache__/
 *.pyc
+# Local third-party clones and backups (not part of this repository)
+ur_research/
+ur_thesis_control.git.bak/

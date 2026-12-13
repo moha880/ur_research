@@ -1,5 +1,10 @@
 # Noise Structure Determines Recovery: Contact-Informed Regrasping under Persistent Perception Bias
 
+> [!WARNING]
+> **Out of date.** This report and the figures in `docs/plots/` were made before the code was frozen at tag
+> `bench-v1` (equal retry limit for every strategy, contact + rotate added). Its numbers do not match the
+> final runs. Use `analysis/analyze.py` and `results/figures/`, `results/tables/` instead.
+
 > [!NOTE]
 > **Experiment Scope:** **1,150 seeded, paired pick-and-place trials** (23 conditions × 5 seeds × 10 trials) executed in **NVIDIA Isaac Sim 5.1** with **ROS 2 Humble**, **MoveIt 2**, and **`ros2_control`** on the **xArm 6** manipulator.
 

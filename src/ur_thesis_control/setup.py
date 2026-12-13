@@ -19,7 +19,7 @@ setup(
     zip_safe=True,
     maintainer="Your Name",
     maintainer_email="you@example.com",
-    description="Thesis control nodes for Universal Robots arms",
+    description="Pick-and-place, recovery strategies and benchmark runner for a simulated xArm 6",
     license="Apache-2.0",
     entry_points={
         "console_scripts": [

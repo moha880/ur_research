@@ -3,7 +3,7 @@
 <package format="3">
   <name>ur_thesis_control</name>
   <version>0.1.0</version>
-  <description>Thesis control nodes for Universal Robots arms</description>
+  <description>Pick-and-place, recovery strategies and benchmark runner for a simulated xArm 6 (Isaac Sim, MoveIt 2)</description>
   <maintainer email="you@example.com">Your Name</maintainer>
   <license>Apache-2.0</license>
 

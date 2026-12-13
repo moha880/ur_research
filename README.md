@@ -11,6 +11,7 @@ on whether the error is random (new on every look) or persistent (the same on ev
 |---|---|
 | `src/ur_thesis_control/` | ROS 2 package: pick-and-place node and benchmark runner |
 | `src/xarm_ros2/` | UFactory's xArm ROS 2 driver (git submodule) |
+| `sim/` | Isaac Sim side: `xarm6_isaac_scene.py` (builds the scene), `scenes/xarm6_v3.usd` (saved scene with the tuned gripper drive), `isaacsim_ros.sh` (starts Isaac Sim with its own ROS 2 libraries) |
 | `results/` | One CSV per run, `<condition>_seed<N>_<YYYYMMDD>_<HHMMSS>.csv`, one row per trial |
 | `results/excluded/` | Runs left out of the analysis, in a folder per reason; `results/manifest.csv` lists every file |
 | `results/figures/`, `results/tables/` | Made by `analysis/analyze.py`; do not edit by hand |
@@ -35,6 +36,9 @@ colcon build --symlink-install
 | `bias<σ>cm_<strategy>` | Persistent error: one offset per trial, repeated on every look |
 | `..._delay_500ms` | 500 ms wait before each action |
 
+σ is the standard deviation of the error on each of x and y, so the distance error is larger:
+on average about 1.25 σ (for example about 3.8 cm for `bias3cm`).
+
 Strategies: `openloop` (no retry), `filter_only` (average 4 looks), `retries_only`, `adaptive`
 (averaging + retries), `reobserve`, `expanding` (rings around the first estimate), `contact`
 (contact-informed), `contact_rotate` (contact-informed plus a 90-degree probe).
@@ -42,7 +46,8 @@ A suffix after `__` marks a robustness variant, e.g. `bias3cm_contact__grip_soft
 
 ## Running the experiments
 
-Start Isaac Sim (scene playing) and the MoveIt launch, then in a terminal where you ran `ros_env`:
+Start Isaac Sim with `bash sim/isaacsim_ros.sh`, open `sim/scenes/xarm6_v3.usd` (or build a new scene by
+running `sim/xarm6_isaac_scene.py` in the Script Editor) and press Play. Then start the MoveIt launch (`ros2 launch ur_thesis_control xarm6_isaac.launch.py`) and, in a terminal where you ran `ros_env`:
 
 ```bash
 git tag bench-v1                                   # once, after committing the code to freeze
@@ -54,6 +59,10 @@ Every strategy uses the same retry limit (6 retries = 7 grasp attempts). Each re
 the switches that were on, the retry limit and the code version (`code_version`, with `+dirty` if
 the package had uncommitted changes). Seeds that already have a complete run newer than the tag are
 skipped, so an interrupted group can be restarted with the same command.
+
+Search reach: with 6 retries the expanding ring only gets through its first six offsets (±2 cm in x and y,
+then +4 cm and −4 cm in x). It never tries 4 cm in y, the diagonals or the 6 cm ring, which limits
+`expanding`, and `contact` after an empty close, at larger biases.
 
 Strategies under persistent bias: `openloop`, `reobserve`, `expanding`, `contact` (contact-informed:
 a finger landing on the block shifts the next grasp along the closing axis) and `contact_rotate`
@@ -70,8 +79,10 @@ python3 analysis/analyze.py select --move     # move unused runs into results/ex
 python3 analysis/analyze.py figures           # regenerate results/figures and results/tables
 ```
 
-Add `--since YYYY-MM-DD` to either command to use only runs started on or after that date,
-for example after freezing the code for the final experiments.
+By default both commands use only runs started after the `bench-v1` tag's commit, so runs from older
+controller code are never mixed in. `--since YYYY-MM-DD` picks another start date and `--since all` uses
+every run. `select --move` leaves runs from before the cutoff in place. `figures` deletes the old figure
+files first, so a figure with no data in the selection does not linger.
 
 For each condition and seed the newest complete 10-trial run is used (or the newest partial
 run if none is complete). Success rates have 95% Wilson intervals; strategies are compared

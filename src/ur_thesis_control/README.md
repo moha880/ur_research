@@ -1,6 +1,10 @@
 # ur_thesis_control
 
-Thesis control nodes for Universal Robots arms (ROS 2 Humble).
+Pick-and-place, recovery strategies and benchmark runner for a simulated UFactory xArm 6
+(Isaac Sim 5.1, ROS 2 Humble, MoveIt 2). See the README at the repository root for the experiments.
+
+The package started as a UR5e trajectory demo; `send_trajectory` and `config/waypoints.yaml` are left
+from that and are not used by the benchmark.
 
 ## Build
 
