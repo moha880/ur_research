@@ -285,7 +285,7 @@ class TeleopBenchmark(Benchmark):
         msg.twist.angular.z = float(wz)
         self.twist_pub.publish(msg)
 
-    def begin_seeded_trial(self, index: int, rng: random.Random) -> dict:
+    def begin_seeded_trial(self, index: int, rng: random.Random):
         """Reset arm & teleport cube using the exact same RNG draw order as Benchmark.run_trial."""
         spawn_x = rng.uniform(*self.spawn_x_range)
         spawn_y = rng.uniform(*self.spawn_y_range)
@@ -368,9 +368,6 @@ def run_teleop_loop(node: TeleopBenchmark):
     rng = random.Random(node.seed)
     trial_idx = 0
     active_trial = None  # (row, initial_z, start_sim)
-    last_key_time = 0.0
-    last_loop_time = time.monotonic()
-    active_twist = (0.0, 0.0, 0.0, 0.0)
     successes = 0
     completed = 0
 

@@ -7,9 +7,6 @@ Usage:
                   --params-file $(ros2 pkg prefix ur_thesis_control)/share/ur_thesis_control/config/benchmark_xarm6.yaml \
                   -p use_sim_time:=true
 """
-import os
-
-from ament_index_python import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import OpaqueFunction
 from launch_ros.actions import ComposableNodeContainer

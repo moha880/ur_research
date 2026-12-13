@@ -13,6 +13,7 @@ from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
+
 def _str_to_bool(val: str) -> bool:
     return val.strip().lower() in ("true", "1", "yes", "on")
 
@@ -47,6 +48,9 @@ OVERRIDES = {  # launch argument -> type
 def launch_setup(context, *args, **kwargs):
     config_dir = os.path.join(get_package_share_directory("ur_thesis_control"), "config")
     robot = LaunchConfiguration("robot").perform(context)
+    for name in (f"pick_place_{robot}.yaml", f"benchmark_{robot}.yaml"):
+        if not os.path.exists(os.path.join(config_dir, name)):
+            raise RuntimeError(f"No settings file for robot '{robot}': {os.path.join(config_dir, name)}")
     overrides = {"use_sim_time": True}
     for name, kind in OVERRIDES.items():
         value = LaunchConfiguration(name).perform(context)

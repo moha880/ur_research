@@ -18,7 +18,6 @@ Controls (same as teleop, plus):
   ] / [       : Increase / decrease autonomy level (α) by 0.1
   1–5         : Preset α = 0.0 / 0.25 / 0.5 / 0.75 / 1.0
 """
-import collections
 import csv
 import math
 import os
@@ -36,12 +35,10 @@ import rclpy
 from geometry_msgs.msg import TwistStamped
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.time import Time as RclpyTime
-from sensor_msgs.msg import Joy
-from std_srvs.srv import Trigger
-from tf2_ros import Buffer, TransformException, TransformListener
+from tf2_ros import TransformException
 
 from ur_thesis_control.adaptive_control import AdaptiveArbitrator
-from ur_thesis_control.benchmark import Benchmark, CSV_FIELDS
+from ur_thesis_control.benchmark import CSV_FIELDS
 from ur_thesis_control.teleop import TeleopBenchmark, KEY_BINDINGS
 
 
@@ -177,8 +174,7 @@ class CopilotBenchmark(TeleopBenchmark):
         NEAR_Z = 0.015
 
         grip_pos = self.gripper_position()
-        is_closed = abs(grip_pos - self.gripper_closed) > self.grasp_miss_tolerance  # holding something
-        is_open = grip_pos < 0.1  # near fully open
+        is_open = abs(grip_pos - self.gripper_open) < 0.1  # near fully open
 
         if self._phase == Phase.APPROACH:
             tx, ty = self._target_pick[0], self._target_pick[1]
@@ -368,16 +364,19 @@ def run_copilot_loop(node: CopilotBenchmark):
             writer = csv.DictWriter(f, fieldnames=COPILOT_CSV_FIELDS)
             writer.writeheader()
             while rclpy.ok():
-                ch = None
+                # Read every pending key so quick presses (gripper, Enter) are never dropped
+                chars = []
                 while select.select([sys.stdin], [], [], 0.0)[0]:
-                    ch = sys.stdin.read(1).lower()
-                if ch is None and select.select([sys.stdin], [], [], 0.02)[0]:
-                    ch = sys.stdin.read(1).lower()
+                    chars.append(sys.stdin.read(1).lower())
+                if not chars and select.select([sys.stdin], [], [], 0.02)[0]:
+                    chars.append(sys.stdin.read(1).lower())
                     while select.select([sys.stdin], [], [], 0.0)[0]:
-                        ch = sys.stdin.read(1).lower()
+                        chars.append(sys.stdin.read(1).lower())
 
-                if ch is not None:
+                quit_flag = False
+                for ch in chars:
                     if ch in ("x", "\x03"):
+                        quit_flag = True
                         break
                     elif ch in KEY_BINDINGS:
                         dx, dy, dz, dw = KEY_BINDINGS[ch]
@@ -431,6 +430,9 @@ def run_copilot_loop(node: CopilotBenchmark):
                             active_trial = None
                             node._phase = Phase.IDLE
                             tty.setraw(sys.stdin.fileno())
+
+                if quit_flag:
+                    break
 
                 # Build human twist from keyboard hold / gamepad
                 if time.monotonic() - last_key_time < 0.18:

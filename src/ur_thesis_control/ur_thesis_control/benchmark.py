@@ -14,8 +14,8 @@ import math
 import os
 import random
 import subprocess
+import sys
 import threading
-import time
 from datetime import datetime
 
 import rclpy
@@ -251,8 +251,9 @@ def main(args=None):
     executor = MultiThreadedExecutor()
     executor.add_node(node)
     threading.Thread(target=executor.spin, daemon=True).start()
+    ok = False
     try:
-        node.run_benchmark()
+        ok = node.run_benchmark()
     except KeyboardInterrupt:
         pass
     finally:
@@ -260,6 +261,7 @@ def main(args=None):
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
+    sys.exit(0 if ok else 1)  # non-zero when MoveIt or Isaac Sim was not reachable
 
 
 if __name__ == "__main__":

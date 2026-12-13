@@ -1,4 +1,4 @@
-"""Autonomous pick-and-place with MoveIt 2 for the simulated Franka in Isaac Sim.
+"""Autonomous pick-and-place with MoveIt 2 for a robot simulated in Isaac Sim (xArm 6, or the Franka).
 
 Sequence: find the block on /tf -> move above it -> descend -> grasp -> lift
 -> move above the place spot -> descend -> release -> retreat.
@@ -135,10 +135,12 @@ class PickPlace(Node):
             self.joint_efforts.update(zip(msg.name, msg.effort))
 
     def encoder_tcp_z(self):
-        """Return current TCP Z (metres) in base_frame computed from joint encoders via TF, or None."""
+        """Return current TCP Z (metres) in base_frame computed from joint encoders via TF, or None.
+        TF gives ee_link; subtract tcp_offset so this is comparable with the commanded grasp_z
+        (0 for the xArm, whose ee_link is already the TCP)."""
         try:
             tf = self.tf_buffer.lookup_transform(self.base_frame, self.ee_link, Time())
-            return tf.transform.translation.z
+            return tf.transform.translation.z - self.tcp_offset
         except TransformException:
             return None
 
@@ -240,7 +242,7 @@ class PickPlace(Node):
             except TransformException:
                 time.sleep(0.1)
         self.get_logger().error(
-            f"No transform {self.base_frame} -> {self.object_frame}. Did you run spawn_cube_tf.py and press Play?"
+            f"No transform {self.base_frame} -> {self.object_frame}. Is the Isaac Sim scene loaded and playing?"
         )
         return None
 
