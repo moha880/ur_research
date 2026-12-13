@@ -20,6 +20,8 @@
 # with Ctrl+C at any time and start the same command again later to continue where it stopped.
 # Settings you can override:  SEEDS="0 1" TRIALS=10 RETRIES=6 LEVELS="2 3" TAG=bench-v1 SINCE=20261210_090000
 set -u
+# Ctrl+C stops the whole session, not just the run in progress (ros2 launch swallows the signal)
+trap 'echo; echo "Stopped by Ctrl+C. Run the same command again to continue."; exit 130' INT
 
 TAG=${TAG:-bench-v1}
 SEEDS=${SEEDS:-"0 1 2 3 4"}
