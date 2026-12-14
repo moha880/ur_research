@@ -90,3 +90,32 @@ bias4cm_reobserve,Re-observe,bias,4.0000,,4,0.2600,50
 bias4cm_reobserve,Re-observe,bias,4.0000,,5,0.2600,50
 bias4cm_reobserve,Re-observe,bias,4.0000,,6,0.2600,50
 bias4cm_reobserve,Re-observe,bias,4.0000,,7,0.2600,50
+bias5cm_contact,Contact-informed,bias,5.0000,,1,0.1400,50
+bias5cm_contact,Contact-informed,bias,5.0000,,2,0.3200,50
+bias5cm_contact,Contact-informed,bias,5.0000,,3,0.4400,50
+bias5cm_contact,Contact-informed,bias,5.0000,,4,0.4800,50
+bias5cm_contact,Contact-informed,bias,5.0000,,5,0.5000,50
+bias5cm_contact,Contact-informed,bias,5.0000,,6,0.5200,50
+bias5cm_contact,Contact-informed,bias,5.0000,,7,0.5200,50
+bias5cm_contact_rotate,Contact + rotate,bias,5.0000,,1,0.1600,50
+bias5cm_contact_rotate,Contact + rotate,bias,5.0000,,2,0.2800,50
+bias5cm_contact_rotate,Contact + rotate,bias,5.0000,,3,0.4200,50
+bias5cm_contact_rotate,Contact + rotate,bias,5.0000,,4,0.5000,50
+bias5cm_contact_rotate,Contact + rotate,bias,5.0000,,5,0.5800,50
+bias5cm_contact_rotate,Contact + rotate,bias,5.0000,,6,0.5800,50
+bias5cm_contact_rotate,Contact + rotate,bias,5.0000,,7,0.6000,50
+bias5cm_expanding,Expanding ring,bias,5.0000,,1,0.1600,50
+bias5cm_expanding,Expanding ring,bias,5.0000,,2,0.2400,50
+bias5cm_expanding,Expanding ring,bias,5.0000,,3,0.2600,50
+bias5cm_expanding,Expanding ring,bias,5.0000,,4,0.2600,50
+bias5cm_expanding,Expanding ring,bias,5.0000,,5,0.2600,50
+bias5cm_expanding,Expanding ring,bias,5.0000,,6,0.2800,50
+bias5cm_expanding,Expanding ring,bias,5.0000,,7,0.3000,50
+bias5cm_openloop,No retry,bias,5.0000,,1,0.1600,50
+bias5cm_reobserve,Re-observe,bias,5.0000,,1,0.1400,50
+bias5cm_reobserve,Re-observe,bias,5.0000,,2,0.1800,50
+bias5cm_reobserve,Re-observe,bias,5.0000,,3,0.1800,50
+bias5cm_reobserve,Re-observe,bias,5.0000,,4,0.2000,50
+bias5cm_reobserve,Re-observe,bias,5.0000,,5,0.2000,50
+bias5cm_reobserve,Re-observe,bias,5.0000,,6,0.2000,50
+bias5cm_reobserve,Re-observe,bias,5.0000,,7,0.2000,50

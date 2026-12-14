@@ -10,32 +10,42 @@ bias,1,Expanding ring,Contact-informed,50,1,1,0,0,1,1,False
 bias,1,Expanding ring,Contact + rotate,50,1,1,0,0,1,1,False
 bias,1,Contact-informed,Contact + rotate,50,1,1,0,0,1,1,False
 bias,2,No retry,Re-observe,50,0.7,0.74,0,2,0.5,1,False
-bias,2,No retry,Expanding ring,50,0.7,0.92,0,11,0.0009766,0.01855,True
-bias,2,No retry,Contact-informed,50,0.7,0.92,1,12,0.003418,0.05811,False
-bias,2,No retry,Contact + rotate,50,0.7,1,0,15,6.104e-05,0.001465,True
-bias,2,Re-observe,Expanding ring,50,0.74,0.92,1,10,0.01172,0.1523,False
-bias,2,Re-observe,Contact-informed,50,0.74,0.92,2,11,0.02246,0.2695,False
-bias,2,Re-observe,Contact + rotate,50,0.74,1,0,13,0.0002441,0.005127,True
+bias,2,No retry,Expanding ring,50,0.7,0.92,0,11,0.0009766,0.02344,True
+bias,2,No retry,Contact-informed,50,0.7,0.92,1,12,0.003418,0.07178,False
+bias,2,No retry,Contact + rotate,50,0.7,1,0,15,6.104e-05,0.001892,True
+bias,2,Re-observe,Expanding ring,50,0.74,0.92,1,10,0.01172,0.1992,False
+bias,2,Re-observe,Contact-informed,50,0.74,0.92,2,11,0.02246,0.3369,False
+bias,2,Re-observe,Contact + rotate,50,0.74,1,0,13,0.0002441,0.006348,True
 bias,2,Expanding ring,Contact-informed,50,0.92,0.92,2,2,1,1,False
 bias,2,Expanding ring,Contact + rotate,50,0.92,1,0,4,0.125,1,False
 bias,2,Contact-informed,Contact + rotate,50,0.92,1,0,4,0.125,1,False
-bias,3,No retry,Re-observe,50,0.38,0.56,0,9,0.003906,0.05859,False
-bias,3,No retry,Expanding ring,50,0.38,0.66,0,14,0.0001221,0.002808,True
-bias,3,No retry,Contact-informed,50,0.38,0.72,0,17,1.526e-05,0.0003967,True
-bias,3,No retry,Contact + rotate,50,0.38,0.86,0,24,1.192e-07,3.457e-06,True
+bias,3,No retry,Re-observe,50,0.38,0.56,0,9,0.003906,0.07422,False
+bias,3,No retry,Expanding ring,50,0.38,0.66,0,14,0.0001221,0.00354,True
+bias,3,No retry,Contact-informed,50,0.38,0.72,0,17,1.526e-05,0.0005035,True
+bias,3,No retry,Contact + rotate,50,0.38,0.86,0,24,1.192e-07,4.649e-06,True
 bias,3,Re-observe,Expanding ring,50,0.56,0.66,4,9,0.2668,1,False
-bias,3,Re-observe,Contact-informed,50,0.56,0.72,2,10,0.03857,0.3857,False
-bias,3,Re-observe,Contact + rotate,50,0.56,0.86,1,16,0.0002747,0.005493,True
+bias,3,Re-observe,Contact-informed,50,0.56,0.72,2,10,0.03857,0.5015,False
+bias,3,Re-observe,Contact + rotate,50,0.56,0.86,1,16,0.0002747,0.006866,True
 bias,3,Expanding ring,Contact-informed,50,0.66,0.72,2,5,0.4531,1,False
-bias,3,Expanding ring,Contact + rotate,50,0.66,0.86,1,11,0.006348,0.08887,False
-bias,3,Contact-informed,Contact + rotate,50,0.72,0.86,3,10,0.09229,0.8306,False
+bias,3,Expanding ring,Contact + rotate,50,0.66,0.86,1,11,0.006348,0.1143,False
+bias,3,Contact-informed,Contact + rotate,50,0.72,0.86,3,10,0.09229,1,False
 bias,4,No retry,Re-observe,50,0.24,0.26,0,1,1,1,False
-bias,4,No retry,Expanding ring,50,0.24,0.52,0,14,0.0001221,0.002808,True
-bias,4,No retry,Contact-informed,50,0.24,0.64,0,20,1.907e-06,5.15e-05,True
-bias,4,No retry,Contact + rotate,50,0.24,0.74,0,25,5.96e-08,1.788e-06,True
-bias,4,Re-observe,Expanding ring,50,0.26,0.52,1,14,0.0009766,0.01855,True
-bias,4,Re-observe,Contact-informed,50,0.26,0.64,1,20,2.098e-05,0.0005245,True
-bias,4,Re-observe,Contact + rotate,50,0.26,0.74,0,24,1.192e-07,3.457e-06,True
-bias,4,Expanding ring,Contact-informed,50,0.52,0.64,0,6,0.03125,0.3438,False
-bias,4,Expanding ring,Contact + rotate,50,0.52,0.74,1,12,0.003418,0.05811,False
+bias,4,No retry,Expanding ring,50,0.24,0.52,0,14,0.0001221,0.00354,True
+bias,4,No retry,Contact-informed,50,0.24,0.64,0,20,1.907e-06,6.866e-05,True
+bias,4,No retry,Contact + rotate,50,0.24,0.74,0,25,5.96e-08,2.384e-06,True
+bias,4,Re-observe,Expanding ring,50,0.26,0.52,1,14,0.0009766,0.02344,True
+bias,4,Re-observe,Contact-informed,50,0.26,0.64,1,20,2.098e-05,0.0006714,True
+bias,4,Re-observe,Contact + rotate,50,0.26,0.74,0,24,1.192e-07,4.649e-06,True
+bias,4,Expanding ring,Contact-informed,50,0.52,0.64,0,6,0.03125,0.4375,False
+bias,4,Expanding ring,Contact + rotate,50,0.52,0.74,1,12,0.003418,0.07178,False
 bias,4,Contact-informed,Contact + rotate,50,0.64,0.74,2,7,0.1797,1,False
+bias,5,No retry,Re-observe,50,0.16,0.2,0,2,0.5,1,False
+bias,5,No retry,Expanding ring,50,0.16,0.3,0,7,0.01562,0.25,False
+bias,5,No retry,Contact-informed,50,0.16,0.52,0,18,7.629e-06,0.0002594,True
+bias,5,No retry,Contact + rotate,50,0.16,0.6,0,22,4.768e-07,1.764e-05,True
+bias,5,Re-observe,Expanding ring,50,0.2,0.3,1,6,0.125,1,False
+bias,5,Re-observe,Contact-informed,50,0.2,0.52,1,17,0.000145,0.003914,True
+bias,5,Re-observe,Contact + rotate,50,0.2,0.6,0,20,1.907e-06,6.866e-05,True
+bias,5,Expanding ring,Contact-informed,50,0.3,0.52,0,11,0.0009766,0.02344,True
+bias,5,Expanding ring,Contact + rotate,50,0.3,0.6,0,15,6.104e-05,0.001892,True
+bias,5,Contact-informed,Contact + rotate,50,0.52,0.6,1,5,0.2188,1,False
