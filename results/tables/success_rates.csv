@@ -39,3 +39,7 @@ iid4cm_adaptive,iid,4.0000,0,Averaging + retries,,5,50,44,0.8800,0.7620,0.9438,1
 iid4cm_filter_only,iid,4.0000,0,Averaging only,,5,50,35,0.7000,0.5625,0.8090,11.6000,18.2971,11.2580,0.7000,1.0000,14,1,0
 iid4cm_retries_only,iid,4.0000,0,Retries only,,5,50,32,0.6400,0.5014,0.7586,14.0000,34.9116,77.2067,0.3400,4.1000,17,1,0
 iid4cm_openloop,iid,4.0000,0,Single look,,5,50,12,0.2400,0.1430,0.3741,8.1000,18.2133,12.0861,0.2400,1.0000,31,7,0
+bias3cm_contact_rotate__grip_soft,bias,3.0000,0,Contact + rotate,grip_soft,5,50,44,0.8800,0.7620,0.9438,8.2000,34.5330,89.4967,0.5000,2.9200,6,0,0
+bias3cm_contact__grip_soft,bias,3.0000,0,Contact-informed,grip_soft,5,50,36,0.7200,0.5833,0.8253,13.6500,29.8483,70.4843,0.5200,3.2400,12,2,0
+bias3cm_expanding__grip_soft,bias,3.0000,0,Expanding ring,grip_soft,5,50,32,0.6400,0.5014,0.7586,11.7500,28.2069,75.4428,0.4800,3.6600,16,2,0
+bias3cm_openloop__grip_soft,bias,3.0000,0,No retry,grip_soft,5,50,23,0.4600,0.3297,0.5960,11.5000,17.8709,12.3404,0.4600,1.0000,20,7,0
