@@ -26,6 +26,18 @@ cd ~/thesis_ws
 colcon build --symlink-install
 ```
 
+## Scene physics (sim/scenes/xarm6_v3.usd)
+
+| Item | Value |
+|---|---|
+| Block | 4 cm cube, 0.05 kg, static and dynamic friction 1.0, restitution 0 |
+| Floor | friction 0.5, restitution 0.8 |
+| Gripper `drive_joint` | stiffness 5.0, damping 0.5, max force 1.5 |
+| Physics step | 1/60 s |
+
+The `cube_mass_kg` (0.1) and `cube_friction` (0.5) columns in the results files are labels from
+`config/benchmark_xarm6.yaml` and do not match the scene; quote the values above.
+
 ## Condition names
 
 | Name | Meaning |
