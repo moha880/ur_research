@@ -3,6 +3,8 @@
 #
 #   bash experiments/supervise.sh bias4                 # one session
 #   bash experiments/supervise.sh bias4 bias5 ablation  # several, one after the other
+#   bash experiments/supervise.sh "variant grip_soft"   # a variant (set the scene first: sim/set_variant.py)
+#   bash experiments/supervise.sh "variant cube3cm spawn_height:=0.02"
 #
 # Needs Isaac Sim open with the scene loaded (it may be playing or stopped). This script starts
 # MoveIt itself. When a session stops early (physics blew up, a controller crashed, MoveIt hung),
@@ -82,9 +84,11 @@ for session in "$@"; do
   failures=0
   while :; do
     before=$(complete_count)
-    f=$LOGS/${session}_$(date +%Y%m%d_%H%M%S).log
+    name=${session// /_}
+    f=$LOGS/${name%%_spawn_height*}_$(date +%Y%m%d_%H%M%S).log
     log "Session $session (log: $f)."
-    bash "$REPO/experiments/run_experiments.sh" "$session" > "$f" 2>&1 < /dev/null
+    # shellcheck disable=SC2086  # a session can be several words, e.g. "variant grip_soft"
+    bash "$REPO/experiments/run_experiments.sh" $session > "$f" 2>&1 < /dev/null
     code=$?
     if [ $code -eq 0 ]; then
       log "Session $session finished."
