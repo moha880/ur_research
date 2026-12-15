@@ -49,3 +49,21 @@ bias,5,Re-observe,Contact + rotate,50,0.2,0.6,0,20,1.907e-06,6.866e-05,True
 bias,5,Expanding ring,Contact-informed,50,0.3,0.52,0,11,0.0009766,0.02344,True
 bias,5,Expanding ring,Contact + rotate,50,0.3,0.6,0,15,6.104e-05,0.001892,True
 bias,5,Contact-informed,Contact + rotate,50,0.52,0.6,1,5,0.2188,1,False
+iid,2,Single look,Averaging only,50,0.72,0.94,0,11,0.0009766,0.01074,True
+iid,2,Single look,Retries only,50,0.72,0.94,0,11,0.0009766,0.01074,True
+iid,2,Single look,Averaging + retries,50,0.72,0.98,0,13,0.0002441,0.00293,True
+iid,2,Averaging only,Retries only,50,0.94,0.94,3,3,1,1,False
+iid,2,Averaging only,Averaging + retries,50,0.94,0.98,0,2,0.5,1,False
+iid,2,Retries only,Averaging + retries,50,0.94,0.98,1,3,0.625,1,False
+iid,3,Single look,Averaging only,50,0.42,0.82,0,20,1.907e-06,2.861e-05,True
+iid,3,Single look,Retries only,50,0.42,0.66,2,14,0.004181,0.03516,True
+iid,3,Single look,Averaging + retries,50,0.42,0.94,0,26,2.98e-08,5.066e-07,True
+iid,3,Averaging only,Retries only,50,0.82,0.66,11,3,0.05737,0.2869,False
+iid,3,Averaging only,Averaging + retries,50,0.82,0.94,0,6,0.03125,0.1875,False
+iid,3,Retries only,Averaging + retries,50,0.66,0.94,0,14,0.0001221,0.001587,True
+iid,4,Single look,Averaging only,50,0.24,0.7,0,23,2.384e-07,3.815e-06,True
+iid,4,Single look,Retries only,50,0.24,0.64,0,20,1.907e-06,2.861e-05,True
+iid,4,Single look,Averaging + retries,50,0.24,0.88,0,32,4.657e-10,8.382e-09,True
+iid,4,Averaging only,Retries only,50,0.7,0.64,8,5,0.5811,1,False
+iid,4,Averaging only,Averaging + retries,50,0.7,0.88,0,9,0.003906,0.03516,True
+iid,4,Retries only,Averaging + retries,50,0.64,0.88,2,14,0.004181,0.03516,True
